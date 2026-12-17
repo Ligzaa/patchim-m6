@@ -55,7 +55,7 @@ const SLIDES=[
   {id:'game1',       title:'เกม 1: ใครอะไรที่สุด',                 game:'game2.html'},
   {id:'game2-rules', title:'กติกาเกม 2: ตามหาชิ้นส่วนความทรงจำ',    game:'game2-rules.html', introSound:true},
   {id:'game2',       title:'เกม 2: จิกซอว์',                       game:'jigsawGame1/index.html', autoFs:true},
-  {id:'vtr',         title:'VTR',                                  accept:'video',  fallbackFile:'media/vtr.mp4', bg:'#000000', desc:'วางไฟล์ media/vtr.mp4 ในโฟลเดอร์เว็บ หรือเพิ่มใน Ctrl+P'},
+  {id:'vtr',         title:'VTR',                                  accept:'video',  autoplay:true, fallbackFile:'media/vtr.mp4', bg:'#000000', desc:'วางไฟล์ media/vtr.mp4 ในโฟลเดอร์เว็บ หรือเพิ่มใน Ctrl+P'},
   {id:'ending',      title:'จบงานปัจฉิมรุ่นพี่',                   game:'ending.html'},
 ];
 
@@ -120,11 +120,11 @@ async function build(s,items){
       const e=document.createElement('video');
       e.src=url;
       e.playsInline=true;
-      e.preload='metadata';
-      if(s.c.loop){e.loop=true;e.controls=false;e.classList.add('cover-fit')}
-      else{e.controls=true}
+      e.preload='auto';
+      e.controls=false;
+      if(s.c.loop){e.loop=true;e.classList.add('cover-fit')}
       e.addEventListener('error',()=>toast('เล่นวิดีโอไม่ได้: '+name));
-      steps.push({el:e,video:true,autoplay:!!s.c.autoplay});
+      steps.push({el:e,video:true,autoplay:true});
     }else if(k==='pdf'){
       if(typeof pdfjsLib==='undefined')throw Error('เปิด PDF ไม่ได้ ตรวจอินเทอร์เน็ต');
       pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -167,16 +167,11 @@ function showStep(s){
     x.el.classList.toggle('on',on);
     if(x.video){
       if(on&&active){
-        if(x.autoplay){
-          x.el.play().catch(()=>{
-            const b=document.createElement('button');
-            b.type='button';b.className='play-prompt';b.textContent='คลิกเพื่อเล่นวิดีโอพร้อมเสียง';
-            b.addEventListener('click',()=>{b.remove();x.el.play().catch(()=>{})});
-            s.el.append(b);
-          });
-        }
+        try{x.el.currentTime=0}catch(e){}
+        x.el.play().catch(()=>{});
       }else{
         x.el.pause();
+        try{x.el.currentTime=0}catch(e){}
       }
     }
   });
