@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farewell Party Game — เกมที่ 2 ตามหาชิ้นส่วนความทรงจำ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800;900&family=Montserrat:wght@700;800;900&family=Prompt:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090b1d;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .idle {
+      cursor: none;
+    }
+
+    .stage-wrapper {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(var(--scale, 1));
+      background: radial-gradient(ellipse 75% 70% at 50% 42%, #241d58 0%, #161540 52%, #0d0e2b 100%);
+      user-select: none;
+    }
+
+    /* Background SVG covers full 1280x720 stage */
+    .stage-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Foreground decorative props (balloons, trophy, megaphone, confetti) */
+    .stage-fg-svg {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Top Banner SVG */
+    .top-banner-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1280px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Center Marquee Sign */
+    .marquee-wrap {
+      position: absolute;
+      top: 168px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 780px;
+      height: 168px;
+      z-index: 6;
+    }
+
+    .marquee-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #c76b2d 0%, #8c361a 48%, #6d2413 100%);
+      border: 3px solid #f7cf73;
+      box-shadow:
+        0 0 0 2px #6b2b10,
+        0 0 36px rgba(255, 185, 70, 0.38),
+        0 14px 32px rgba(0, 0, 0, 0.55),
+        inset 0 2px 6px rgba(255, 232, 160, 0.45);
+      padding: 20px;
+    }
+
+    .marquee-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: radial-gradient(ellipse 85% 90% at 50% 50%, #341859 0%, #220e40 65%, #18092e 100%);
+      border: 2.5px solid #e7a948;
+      box-shadow:
+        inset 0 6px 20px rgba(0, 0, 0, 0.65),
+        0 0 12px rgba(255, 194, 80, 0.25);
+      position: relative;
+    }
+
+    .marquee-bulbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 38% 35%, #ffffff 0%, #fff7cf 45%, #ffcb5c 85%, #e58e26 100%);
+      box-shadow:
+        0 0 7px 2px rgba(255, 235, 150, 0.9),
+        0 0 14px 4px rgba(255, 175, 55, 0.55);
+      animation: bulbPulse 2.4s ease-in-out infinite;
+    }
+
+    .bulb.alt {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes bulbPulse {
+      0%, 100% {
+        opacity: 1;
+        filter: brightness(1.08);
+      }
+      50% {
+        opacity: 0.78;
+        filter: brightness(0.92);
+      }
+    }
+
+    /* Marquee Title SVG (crisp Thai outline + gradient) */
+    .marquee-title-svg {
+      position: absolute;
+      top: -42px;
+      left: -20px;
+      width: 820px;
+      height: 220px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    /* Content Cards Row */
+    .cards-row {
+      position: absolute;
+      top: 365px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 36px;
+      z-index: 5;
+    }
+
+    .step-card {
+      position: relative;
+      width: 432px;
+      height: 306px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #193066 0%, #122452 55%, #0d1a3d 100%);
+      border: 3.5px solid #e5be6a;
+      box-shadow:
+        0 0 0 1.5px rgba(255, 238, 175, 0.45),
+        0 0 24px rgba(235, 185, 85, 0.25),
+        0 18px 36px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 5px rgba(20, 38, 86, 0.9),
+        inset 0 0 0 6.5px rgba(235, 195, 110, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 24px;
+      overflow: visible;
+    }
+
+    /* Metallic golden sheen flares on card borders */
+    .card-flare {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe6 0%, rgba(255, 220, 120, 0.75) 30%, rgba(255, 195, 70, 0) 72%);
+      filter: blur(0.5px);
+    }
+
+    .flare-top {
+      width: 110px;
+      height: 16px;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .flare-bottom {
+      width: 120px;
+      height: 16px;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .flare-left {
+      width: 16px;
+      height: 95px;
+      left: -9px;
+      top: 52%;
+      transform: translateY(-50%);
+    }
+
+    .flare-right {
+      width: 16px;
+      height: 95px;
+      right: -9px;
+      top: 52%;
+      transform: translateY(-50%);
+    }
+
+    .card-illustration {
+      width: 268px;
+      height: 162px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .card-caption {
+      text-align: center;
+      color: #ffffff;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      font-size: 31px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: 0.2px;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-caption.single-line {
+      margin-bottom: 12px;
+    }
+
+    .card-caption .num {
+      color: #ffd970;
+      margin-right: 4px;
+    }
+
+    .float-slow {
+      animation: floatY 5.5s ease-in-out infinite;
+    }
+
+    .float-slow-alt {
+      animation: floatY 6.2s ease-in-out infinite reverse;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .twinkle {
+      animation: twinkleAnim 3s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes twinkleAnim {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+
+    /* ========================
+       STAGE SHOW ENTRANCE & IDLE POLISH
+    ======================== */
+    @keyframes ribbonDrop {
+      0% { opacity: 0; transform: translateY(-38px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes marqueePop2 {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.88); }
+      70% { opacity: 1; transform: translateX(-50%) translateY(-3px) scale(1.015); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    @keyframes cardRise2 {
+      0% { opacity: 0; transform: translateY(42px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fgFade {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shineSweep2 {
+      0%, 72% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      80% { opacity: 0.55; }
+      96% { opacity: 0.55; }
+      100% { transform: translateX(280%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes beamBreath {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    @keyframes illusFloat2 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    #spotlight-beams {
+      animation: beamBreath 5.5s ease-in-out infinite;
+    }
+
+    .marquee-inner {
+      overflow: hidden;
+    }
+    .marquee-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 36%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 245, 200, 0.24) 50%, transparent 100%);
+      pointer-events: none;
+      transform: translateX(-140%) skewX(-24deg);
+      animation: shineSweep2 6.8s ease-in-out infinite;
+      border-radius: inherit;
+    }
+    @keyframes flarePulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .card-flare {
+      animation: flarePulse 3.6s ease-in-out infinite;
+    }
+    .cards-row .step-card:nth-child(2) .card-flare {
+      animation-delay: -1.8s;
+    }
+
+    .card-illustration svg {
+      animation: illusFloat2 4.8s ease-in-out infinite;
+    }
+    .cards-row .step-card:nth-child(2) .card-illustration svg {
+      animation-delay: -2.1s;
+    }
+
+    .stage-wrapper:not(.entered) .top-banner-svg,
+    .stage-wrapper:not(.entered) .marquee-wrap,
+    .stage-wrapper:not(.entered) .step-card,
+    .stage-wrapper:not(.entered) .stage-fg-svg {
+      opacity: 0;
+    }
+
+    .stage-wrapper.entered .top-banner-svg {
+      animation: ribbonDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+    .stage-wrapper.entered .marquee-wrap {
+      animation: marqueePop2 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    }
+    .stage-wrapper.entered .cards-row .step-card:nth-child(1) {
+      animation: cardRise2 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+    }
+    .stage-wrapper.entered .cards-row .step-card:nth-child(2) {
+      animation: cardRise2 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.76s both;
+    }
+    .stage-wrapper.entered .stage-fg-svg {
+      animation: fgFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.86s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage-wrapper * { animation: none !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrapper" id="stage">
+
+    <!-- ==================== LAYER 1: STAGE BACKGROUND, SPOTLIGHTS, CURTAINS, BUNTING ==================== -->
+    <svg class="stage-bg-svg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="beamWarmLeft" x1="0%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="#ffe79e" stop-opacity="0.46" />
+          <stop offset="45%" stop-color="#ffcf75" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#ffcf75" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="beamWarmRight" x1="100%" y1="0%" x2="15%" y2="100%">
+          <stop offset="0%" stop-color="#ffe79e" stop-opacity="0.46" />
+          <stop offset="45%" stop-color="#ffcf75" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#ffcf75" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="beamCyan" x1="0%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stop-color="#8cf2ff" stop-opacity="0.42" />
+          <stop offset="55%" stop-color="#5ec4ff" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#5ec4ff" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="beamMagenta" x1="100%" y1="0%" x2="20%" y2="100%">
+          <stop offset="0%" stop-color="#f6a8ff" stop-opacity="0.42" />
+          <stop offset="55%" stop-color="#d26bff" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#d26bff" stop-opacity="0" />
+        </linearGradient>
+
+        <linearGradient id="curtainBaseL" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#2c1147" />
+          <stop offset="32%" stop-color="#53227d" />
+          <stop offset="58%" stop-color="#381659" />
+          <stop offset="82%" stop-color="#652c94" />
+          <stop offset="100%" stop-color="#2e124a" />
+        </linearGradient>
+        <linearGradient id="curtainBaseR" x1="100%" y1="0%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#2c1147" />
+          <stop offset="32%" stop-color="#53227d" />
+          <stop offset="58%" stop-color="#381659" />
+          <stop offset="82%" stop-color="#652c94" />
+          <stop offset="100%" stop-color="#2e124a" />
+        </linearGradient>
+        <linearGradient id="goldTie" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f7da84" />
+          <stop offset="50%" stop-color="#cf9b3b" />
+          <stop offset="100%" stop-color="#96681c" />
+        </linearGradient>
+        <radialGradient id="floorGlow" cx="50%" cy="100%" r="55%">
+          <stop offset="0%" stop-color="#3d277a" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#0d0e2b" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <rect x="0" y="380" width="1280" height="340" fill="url(#floorGlow)" />
+
+      <!-- LEFT CURTAIN -->
+      <g id="curtain-left">
+        <path d="M 0,0 L 175,0 C 165,130 120,295 44,412 L 0,400 Z" fill="url(#curtainBaseL)" />
+        <path d="M 38,0 C 42,140 30,285 12,404" stroke="#7639ab" stroke-width="10" stroke-opacity="0.35" fill="none" />
+        <path d="M 94,0 C 90,140 68,285 28,408" stroke="#1e0a33" stroke-width="12" stroke-opacity="0.45" fill="none" />
+        <path d="M 132,0 C 122,135 90,280 38,410" stroke="#7d41b3" stroke-width="8" stroke-opacity="0.35" fill="none" />
+        <path d="M 0,398 L 44,412 C 92,510 132,620 148,720 L 0,720 Z" fill="url(#curtainBaseL)" />
+        <path d="M 22,406 C 46,515 72,620 82,720" stroke="#1b092e" stroke-width="12" stroke-opacity="0.48" fill="none" />
+        <path d="M 38,412 C 74,520 108,620 120,720" stroke="#7a3cb0" stroke-width="8" stroke-opacity="0.32" fill="none" />
+        <path d="M -2,390 Q 26,408 52,406 L 48,426 Q 22,426 -2,410 Z" fill="url(#goldTie)" stroke="#6e4710" stroke-width="1.5" />
+      </g>
+
+      <!-- RIGHT CURTAIN -->
+      <g id="curtain-right">
+        <path d="M 1280,0 L 1105,0 C 1115,130 1160,295 1236,412 L 1280,400 Z" fill="url(#curtainBaseR)" />
+        <path d="M 1242,0 C 1238,140 1250,285 1268,404" stroke="#7639ab" stroke-width="10" stroke-opacity="0.35" fill="none" />
+        <path d="M 1186,0 C 1190,140 1212,285 1252,408" stroke="#1e0a33" stroke-width="12" stroke-opacity="0.45" fill="none" />
+        <path d="M 1148,0 C 1158,135 1190,280 1242,410" stroke="#7d41b3" stroke-width="8" stroke-opacity="0.35" fill="none" />
+        <path d="M 1280,398 L 1236,412 C 1188,510 1148,620 1132,720 L 1280,720 Z" fill="url(#curtainBaseR)" />
+        <path d="M 1258,406 C 1234,515 1208,620 1198,720" stroke="#1b092e" stroke-width="12" stroke-opacity="0.48" fill="none" />
+        <path d="M 1242,412 C 1206,520 1172,620 1160,720" stroke="#7a3cb0" stroke-width="8" stroke-opacity="0.32" fill="none" />
+        <path d="M 1282,390 Q 1254,408 1228,406 L 1232,426 Q 1258,426 1282,410 Z" fill="url(#goldTie)" stroke="#6e4710" stroke-width="1.5" />
+      </g>
+
+      <!-- STAGE SPOTLIGHT BEAMS -->
+      <g id="spotlight-beams" style="mix-blend-mode: screen;">
+        <polygon points="88,48 64,76 285,435 450,330" fill="url(#beamWarmLeft)" />
+        <polygon points="354,28 332,46 475,255 570,200" fill="url(#beamCyan)" />
+        <polygon points="926,28 948,46 805,255 710,200" fill="url(#beamMagenta)" />
+        <polygon points="1192,48 1216,76 995,435 830,330" fill="url(#beamWarmRight)" />
+      </g>
+
+      <!-- BUNTING FLAGS (LEFT) -->
+      <g id="bunting-left">
+        <path d="M -5,114 Q 155,118 308,0" fill="none" stroke="#c8b39a" stroke-width="2.5" />
+        <polygon points="8,114 44,114 24,158" fill="#4ec5c1" stroke="#182342" stroke-width="1.5" />
+        <polygon points="50,113 86,108 72,155" fill="#f16667" stroke="#182342" stroke-width="1.5" />
+        <polygon points="92,107 128,99 117,145" fill="#f7c852" stroke="#182342" stroke-width="1.5" />
+        <polygon points="134,97 169,85 162,131" fill="#52b8d8" stroke="#182342" stroke-width="1.5" />
+        <polygon points="175,83 209,66 206,113" fill="#e95b74" stroke="#182342" stroke-width="1.5" />
+        <polygon points="215,63 248,44 247,91" fill="#f6c146" stroke="#182342" stroke-width="1.5" />
+        <polygon points="254,40 285,18 287,66" fill="#46b6ad" stroke="#182342" stroke-width="1.5" />
+      </g>
+
+      <!-- BUNTING FLAGS (RIGHT) -->
+      <g id="bunting-right">
+        <path d="M 1285,114 Q 1125,118 972,0" fill="none" stroke="#c8b39a" stroke-width="2.5" />
+        <polygon points="1272,114 1236,114 1256,158" fill="#4ec5c1" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1230,113 1194,108 1208,155" fill="#eb5a78" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1188,107 1152,99 1163,145" fill="#f7c852" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1146,97 1111,85 1118,131" fill="#52b8d8" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1105,83 1071,66 1074,113" fill="#e95b74" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1065,63 1032,44 1033,91" fill="#f6c146" stroke="#182342" stroke-width="1.5" />
+        <polygon points="1026,40 995,18 993,66" fill="#46b6ad" stroke="#182342" stroke-width="1.5" />
+      </g>
+
+      <!-- SPOTLIGHT FIXTURES -->
+      <g transform="translate(68, 46) rotate(42)">
+        <rect x="-20" y="-26" width="40" height="44" rx="8" fill="#2c334a" stroke="#141829" stroke-width="2.5" />
+        <rect x="-15" y="-20" width="30" height="32" rx="5" fill="#414b69" />
+        <ellipse cx="0" cy="18" rx="22" ry="9" fill="#1e2436" stroke="#111524" stroke-width="2" />
+        <ellipse cx="0" cy="18" rx="16" ry="6" fill="#fff8d6" />
+        <path d="M -22,-8 L -30,-22 M 22,-8 L 30,-22 M -30,-22 L 30,-22" stroke="#22283d" stroke-width="4" stroke-linecap="round" />
+      </g>
+      <g transform="translate(338, 22) rotate(32) scale(0.75)">
+        <rect x="-18" y="-24" width="36" height="40" rx="7" fill="#2a3147" stroke="#141829" stroke-width="2.5" />
+        <ellipse cx="0" cy="16" rx="20" ry="8" fill="#1e2436" />
+        <ellipse cx="0" cy="16" rx="14" ry="5.5" fill="#ccf9ff" />
+      </g>
+      <g transform="translate(942, 22) rotate(-32) scale(0.75)">
+        <rect x="-18" y="-24" width="36" height="40" rx="7" fill="#2a3147" stroke="#141829" stroke-width="2.5" />
+        <ellipse cx="0" cy="16" rx="20" ry="8" fill="#1e2436" />
+        <ellipse cx="0" cy="16" rx="14" ry="5.5" fill="#ffd9ff" />
+      </g>
+      <g transform="translate(1212, 46) rotate(-42)">
+        <rect x="-20" y="-26" width="40" height="44" rx="8" fill="#2c334a" stroke="#141829" stroke-width="2.5" />
+        <rect x="-15" y="-20" width="30" height="32" rx="5" fill="#414b69" />
+        <ellipse cx="0" cy="18" rx="22" ry="9" fill="#1e2436" stroke="#111524" stroke-width="2" />
+        <ellipse cx="0" cy="18" rx="16" ry="6" fill="#fff8d6" />
+        <path d="M -22,-8 L -30,-22 M 22,-8 L 30,-22 M -30,-22 L 30,-22" stroke="#22283d" stroke-width="4" stroke-linecap="round" />
+      </g>
+    </svg>
+
+    <!-- ==================== LAYER 2: TOP CURVED RIBBON BANNER ==================== -->
+    <svg class="top-banner-svg" viewBox="0 0 1280 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ribbonPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7c38a8" />
+          <stop offset="50%" stop-color="#5d2587" />
+          <stop offset="100%" stop-color="#451969" />
+        </linearGradient>
+        <linearGradient id="ribbonTail" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#491d6e" />
+          <stop offset="100%" stop-color="#2c1047" />
+        </linearGradient>
+        <linearGradient id="ribbonSub" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2c1b59" />
+          <stop offset="100%" stop-color="#19103b" />
+        </linearGradient>
+        <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fff8d6" />
+          <stop offset="45%" stop-color="#f8d274" />
+          <stop offset="100%" stop-color="#d49533" />
+        </linearGradient>
+        <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#cf9434" />
+          <stop offset="50%" stop-color="#ffe599" />
+          <stop offset="100%" stop-color="#cf9434" />
+        </linearGradient>
+        <filter id="bannerShadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#08051a" flood-opacity="0.65" />
+        </filter>
+
+        <path id="mainBannerArc" d="M 392,112 Q 640,56 888,112" />
+        <path id="subBannerArc" d="M 435,151 Q 640,109 845,151" />
+      </defs>
+
+      <g filter="url(#bannerShadow)">
+        <path d="M 410,96 L 340,115 L 368,142 L 352,175 L 432,146 Z" fill="url(#ribbonTail)" stroke="url(#goldTrim)" stroke-width="3" stroke-linejoin="round" />
+        <path d="M 870,96 L 940,115 L 912,142 L 928,175 L 848,146 Z" fill="url(#ribbonTail)" stroke="url(#goldTrim)" stroke-width="3" stroke-linejoin="round" />
+        <path d="M 434,124 Q 640,80 846,124 L 836,162 Q 640,120 444,162 Z" fill="url(#ribbonSub)" stroke="url(#goldTrim)" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M 380,76 Q 640,14 900,76 L 886,132 Q 640,72 394,132 Z" fill="url(#ribbonPurple)" stroke="url(#goldTrim)" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M 387,82 Q 640,22 893,82" fill="none" stroke="#ffebae" stroke-width="1" stroke-opacity="0.55" />
+        <path d="M 399,125 Q 640,66 881,125" fill="none" stroke="#ffebae" stroke-width="1" stroke-opacity="0.45" />
+      </g>
+
+      <text font-family="'Montserrat', sans-serif" font-weight="900" font-size="37" letter-spacing="1.6" fill="url(#goldTextGrad)" stroke="#33104c" stroke-width="5" paint-order="stroke fill">
+        <textPath href="#mainBannerArc" startOffset="50%" text-anchor="middle">FAREWELL PARTY GAME</textPath>
+      </text>
+
+      <text font-family="'Montserrat', sans-serif" font-weight="700" font-size="16.5" letter-spacing="1.1" fill="#f7f1de">
+        <textPath href="#subBannerArc" startOffset="50%" text-anchor="middle">GAME NIGHT • FAREWELL CELEBRATION</textPath>
+      </text>
+    </svg>
+
+    <!-- ==================== LAYER 3: CENTER MARQUEE SIGN ==================== -->
+    <div class="marquee-wrap">
+      <div class="marquee-frame">
+        <div class="marquee-inner"></div>
+        <div class="marquee-bulbs" id="marquee-bulbs"></div>
+      </div>
+
+      <svg class="marquee-title-svg" viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="thaiTitleGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff8d1" />
+            <stop offset="45%" stop-color="#ffd563" />
+            <stop offset="100%" stop-color="#e58724" />
+          </linearGradient>
+          <linearGradient id="thaiTitleGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff6c7" />
+            <stop offset="38%" stop-color="#ffd252" />
+            <stop offset="78%" stop-color="#f28d24" />
+            <stop offset="100%" stop-color="#d65d1a" />
+          </linearGradient>
+          <filter id="marqueeTextGlow" x="-15%" y="-25%" width="130%" height="160%">
+            <feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#2a0905" flood-opacity="0.9" />
+            <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffaa33" flood-opacity="0.45" />
+          </filter>
+        </defs>
+
+        <text x="410" y="76" text-anchor="middle"
+              font-family="'Kanit', 'Prompt', sans-serif" font-weight="800" font-size="54"
+              fill="url(#thaiTitleGrad1)" stroke="#5c1b0c" stroke-width="11" stroke-linejoin="round"
+              paint-order="stroke fill" filter="url(#marqueeTextGlow)">
+          เกมที่ 2
+        </text>
+
+        <text x="410" y="156" text-anchor="middle"
+              font-family="'Kanit', 'Prompt', sans-serif" font-weight="800" font-size="64"
+              fill="url(#thaiTitleGrad2)" stroke="#59180a" stroke-width="13" stroke-linejoin="round"
+              paint-order="stroke fill" filter="url(#marqueeTextGlow)">
+          ตามหาชิ้นส่วนความทรงจำ
+        </text>
+      </svg>
+    </div>
+
+    <!-- ==================== LAYER 4: TWO STEP CARDS ==================== -->
+    <div class="cards-row">
+      <!-- LEFT CARD -->
+      <div class="step-card">
+        <div class="card-flare flare-top"></div>
+        <div class="card-flare flare-bottom"></div>
+        <div class="card-flare flare-left"></div>
+        <div class="card-flare flare-right"></div>
+
+        <div class="card-illustration">
+          <svg viewBox="0 0 260 165" width="256" height="162" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="glassLens" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
+                <stop offset="65%" stop-color="#a8e2ff" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#60b0e6" stop-opacity="0.45" />
+              </radialGradient>
+            </defs>
+
+            <g stroke="#2a2038" stroke-width="2" stroke-linejoin="round">
+              <polygon points="36,12 130,42 130,124 36,124" fill="#f2dfc4" />
+              <polygon points="130,42 224,12 224,124 130,124" fill="#e5caa6" />
+              <polygon points="36,124 130,124 224,124 224,132 36,132" fill="#cfa67c" stroke="none" />
+              <line x1="36" y1="124" x2="224" y2="124" stroke="#997350" stroke-width="1.5" />
+
+              <rect x="38" y="88" width="24" height="36" rx="2" fill="#b88456" />
+              <line x1="38" y1="104" x2="62" y2="104" stroke="#634022" stroke-width="1.5" />
+              <circle cx="50" cy="96" r="1.8" fill="#4f3219" stroke="none" />
+              <circle cx="50" cy="114" r="1.8" fill="#4f3219" stroke="none" />
+              <rect x="47" y="78" width="6" height="10" fill="#8f6239" />
+              <polygon points="41,78 59,78 55,61 45,61" fill="#fff3d6" />
+
+              <polygon points="200,36 222,28 222,70 200,76" fill="#d9ad7c" />
+              <polygon points="204,40 218,35 218,66 204,70" fill="#9bc7d4" />
+
+              <path d="M 192,102 Q 192,88 206,88 L 224,88 L 224,124 L 194,124 Z" fill="#c7976b" />
+              <rect x="190" y="102" width="12" height="22" rx="4" fill="#b38054" />
+            </g>
+
+            <g stroke="#221b33" stroke-width="2.2" stroke-linejoin="round">
+              <path d="M 62,36 L 94,36 L 94,48 C 102,48 102,60 94,60 L 94,72 L 82,72 C 82,80 72,80 72,72 L 62,72 Z" fill="#f7cb45" />
+              <path d="M 62,72 L 72,72 C 72,80 82,80 82,72 L 94,72 L 94,84 C 102,84 102,96 94,96 L 94,106 L 82,106 C 82,99 72,99 72,106 L 62,106 Z" fill="#ed5c53" />
+              <path d="M 62,106 L 72,106 C 72,99 82,99 82,106 L 94,106 L 94,116 C 102,116 102,126 94,126 L 94,134 L 62,134 Z" fill="#4fa6e8" />
+              <path d="M 94,72 L 106,72 C 106,64 118,64 118,72 L 130,72 L 130,106 L 94,106 L 94,96 C 102,96 102,84 94,84 Z" fill="#3daea6" />
+              <path d="M 94,106 L 130,106 L 130,134 L 94,134 L 94,126 C 102,126 102,116 94,116 Z" fill="#52b8c9" />
+              <g transform="translate(128, 12) rotate(5)">
+                <path d="M 0,0 L 32,0 L 32,32 L 20,32 C 20,24 10,24 10,32 L 0,32 L 0,20 C 8,20 8,10 0,10 Z" fill="#f05a51" />
+              </g>
+              <g transform="translate(132, 134) rotate(-8)">
+                <path d="M 0,6 L 14,6 C 14,0 24,0 24,6 L 34,6 L 28,18 L -4,18 Z" fill="#4bb89c" />
+              </g>
+            </g>
+
+            <g transform="translate(148, 86)">
+              <path d="M 22,22 L 56,56" stroke="#221b33" stroke-width="13" stroke-linecap="round" />
+              <path d="M 22,22 L 56,56" stroke="#a66c3f" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 25,25 L 53,53" stroke="#cc8d5a" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="19" y1="19" x2="26" y2="26" stroke="#9aa8bd" stroke-width="10" stroke-linecap="round" />
+
+              <circle cx="0" cy="0" r="32" fill="#d9e3f0" stroke="#221b33" stroke-width="2.8" />
+              <circle cx="0" cy="0" r="25.5" fill="#d6effa" stroke="#6f8099" stroke-width="2" />
+              <g transform="translate(-14, -14) scale(0.85)" stroke="#221b33" stroke-width="2.4" stroke-linejoin="round">
+                <path d="M 4,4 L 14,4 C 14,-2 22,-2 22,4 L 32,4 L 32,14 C 38,14 38,22 32,22 L 32,32 L 4,32 L 4,22 C 10,22 10,14 4,14 Z" fill="#ffd24d" />
+              </g>
+              <circle cx="0" cy="0" r="25.5" fill="url(#glassLens)" />
+              <path d="M -16,-12 A 19,19 0 0,1 -2,-20" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.8" />
+            </g>
+
+            <g fill="#ffe270">
+              <path d="M 108,16 L 110,23 L 117,25 L 110,27 L 108,34 L 106,27 L 99,25 L 106,23 Z" />
+              <circle cx="94" cy="40" r="2.2" />
+              <circle cx="118" cy="42" r="2" fill="#82e8ff" />
+              <circle cx="174" cy="48" r="2.2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-caption single-line">
+          <span class="num">1)</span> เดินหาจิกซอรอบห้อง
+        </div>
+      </div>
+
+      <!-- RIGHT CARD -->
+      <div class="step-card">
+        <div class="card-flare flare-top"></div>
+        <div class="card-flare flare-bottom"></div>
+        <div class="card-flare flare-left"></div>
+        <div class="card-flare flare-right"></div>
+
+        <div class="card-illustration">
+          <svg viewBox="0 0 260 165" width="256" height="162" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#221b33" stroke-width="2.2" stroke-linejoin="round">
+              <rect x="125" y="10" width="10" height="22" rx="2" fill="#b87e4b" />
+              <rect x="121" y="16" width="18" height="7" rx="2" fill="#d49a63" />
+              <polygon points="100,118 110,118 98,154 88,154" fill="#a86f3e" />
+              <polygon points="150,118 160,118 172,154 162,154" fill="#a86f3e" />
+              <rect x="126" y="118" width="8" height="32" fill="#8c582d" />
+
+              <rect x="64" y="24" width="132" height="92" rx="6" fill="#d69c65" />
+              <rect x="72" y="32" width="116" height="76" rx="2" fill="#f7efdc" />
+              <rect x="58" y="114" width="144" height="9" rx="3" fill="#c78b54" />
+            </g>
+
+            <g stroke="#221b33" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M 80,40 L 103,40 L 103,48 C 109,48 109,56 103,56 L 103,63 L 80,63 Z" fill="#52a8e8" />
+              <path d="M 103,40 L 127,40 L 127,63 L 103,63 L 103,56 C 109,56 109,48 103,48 Z" fill="#f0625d" />
+              <path d="M 127,40 L 151,40 L 151,63 L 127,63 Z" fill="#f59642" />
+              <path d="M 156,40 L 180,40 L 180,63 L 156,63 Z" fill="#ffd24c" />
+
+              <path d="M 80,63 L 103,63 L 103,85 L 80,85 Z" fill="#f27d4e" />
+              <path d="M 103,63 L 127,63 L 127,85 L 103,85 Z" fill="#63c5e6" />
+              <path d="M 127,63 L 151,63 L 151,85 L 127,85 Z" fill="#f5c644" />
+              <path d="M 151,63 L 175,63 L 175,85 L 151,85 Z" fill="#46b5a7" />
+
+              <path d="M 103,85 L 127,85 L 127,104 L 103,104 Z" fill="#f5cb49" />
+              <path d="M 127,85 L 151,85 L 151,104 L 127,104 Z" fill="#4aa0e0" />
+            </g>
+
+            <g stroke="#221b33" stroke-width="2" stroke-linejoin="round">
+              <g transform="translate(26, 62) rotate(-22)">
+                <path d="M 0,0 L 22,0 L 22,22 L 13,22 C 13,16 7,16 7,22 L 0,22 Z" fill="#ffd24c" />
+              </g>
+              <g transform="translate(206, 36) rotate(18)">
+                <path d="M 0,0 L 22,0 L 22,22 L 0,22 L 0,14 C 6,14 6,8 0,8 Z" fill="#f2665e" />
+              </g>
+            </g>
+
+            <g stroke="#221b33" stroke-width="2" stroke-linejoin="round">
+              <path d="M 70,89 L 94,89 L 94,111 L 70,111 Z" fill="#f05a52" />
+              <polygon points="24,158 46,124 62,134 44,158" fill="#5698d4" />
+              <path d="M 46,124 L 62,102 C 66,97 73,99 73,105 L 68,113 L 78,108 C 82,106 85,112 80,116 L 62,134 Z" fill="#f5c6a5" />
+            </g>
+
+            <g stroke="#221b33" stroke-width="2" stroke-linejoin="round">
+              <path d="M 164,84 L 188,84 L 188,106 L 164,106 Z" fill="#46b5a7" />
+              <polygon points="236,158 214,124 198,134 216,158" fill="#e65c5c" />
+              <path d="M 214,124 L 198,102 C 194,97 187,99 187,105 L 192,113 L 182,108 C 178,106 175,112 180,116 L 198,134 Z" fill="#f5c6a5" />
+            </g>
+
+            <g fill="#ffe270">
+              <path d="M 48,30 L 50,35 L 55,37 L 50,39 L 48,44 L 46,39 L 41,37 L 46,35 Z" />
+              <path d="M 214,76 L 216,81 L 221,83 L 216,85 L 214,90 L 212,85 L 207,83 L 212,81 Z" />
+              <circle cx="42" cy="96" r="2.2" />
+              <circle cx="204" cy="24" r="2" fill="#82e8ff" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-caption">
+          <span class="num">2)</span> นำแต่ละชิ้นส่วนมา<br />ประกอบบนกระดาน
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LAYER 5: FOREGROUND PROPS ==================== -->
+    <svg class="stage-fg-svg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="balloonGold" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#fff4b8" />
+          <stop offset="45%" stop-color="#ecc054" />
+          <stop offset="100%" stop-color="#a8761c" />
+        </radialGradient>
+        <radialGradient id="balloonBlue" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#9fe0ff" />
+          <stop offset="45%" stop-color="#3c8ad1" />
+          <stop offset="100%" stop-color="#1b467a" />
+        </radialGradient>
+        <radialGradient id="balloonTeal" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#a8fff0" />
+          <stop offset="45%" stop-color="#34a89a" />
+          <stop offset="100%" stop-color="#165e56" />
+        </radialGradient>
+        <radialGradient id="balloonCoral" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffc2b8" />
+          <stop offset="45%" stop-color="#e35b54" />
+          <stop offset="100%" stop-color="#8f2523" />
+        </radialGradient>
+        <linearGradient id="trophyGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b0" />
+          <stop offset="45%" stop-color="#f2ba3d" />
+          <stop offset="100%" stop-color="#a86c14" />
+        </linearGradient>
+      </defs>
+
+      <!-- LEFT BALLOONS -->
+      <g class="float-slow">
+        <path d="M 94,306 Q 82,368 96,422" fill="none" stroke="#c7b8d9" stroke-width="1.6" stroke-opacity="0.7" />
+        <ellipse cx="94" cy="256" rx="40" ry="48" fill="url(#balloonGold)" stroke="#6e4b12" stroke-width="1.5" />
+        <ellipse cx="78" cy="236" rx="8" ry="15" transform="rotate(-22 78 236)" fill="#ffffff" opacity="0.45" />
+        <polygon points="89,303 99,303 94,310" fill="#b88424" />
+      </g>
+      <g class="float-slow-alt">
+        <path d="M 146,374 Q 134,434 148,492" fill="none" stroke="#c7b8d9" stroke-width="1.6" stroke-opacity="0.7" />
+        <ellipse cx="146" cy="326" rx="39" ry="47" fill="url(#balloonBlue)" stroke="#14335c" stroke-width="1.5" />
+        <ellipse cx="131" cy="306" rx="8" ry="15" transform="rotate(-22 131 306)" fill="#ffffff" opacity="0.42" />
+        <polygon points="141,372 151,372 146,379" fill="#23578f" />
+      </g>
+
+      <!-- RIGHT BALLOONS -->
+      <g class="float-slow-alt">
+        <path d="M 1185,306 Q 1196,368 1182,425" fill="none" stroke="#c7b8d9" stroke-width="1.6" stroke-opacity="0.7" />
+        <ellipse cx="1185" cy="258" rx="39" ry="47" fill="url(#balloonBlue)" stroke="#14335c" stroke-width="1.5" />
+        <ellipse cx="1170" cy="238" rx="8" ry="15" transform="rotate(-20 1170 238)" fill="#ffffff" opacity="0.42" />
+        <polygon points="1180,304 1190,304 1185,311" fill="#23578f" />
+      </g>
+      <g class="float-slow">
+        <path d="M 1134,366 Q 1146,435 1134,500" fill="none" stroke="#c7b8d9" stroke-width="1.6" stroke-opacity="0.7" />
+        <ellipse cx="1134" cy="316" rx="38" ry="47" fill="url(#balloonTeal)" stroke="#104a44" stroke-width="1.5" />
+        <ellipse cx="1119" cy="296" rx="8" ry="14" transform="rotate(-20 1119 296)" fill="#ffffff" opacity="0.42" />
+        <polygon points="1129,362 1139,362 1134,369" fill="#1b756b" />
+      </g>
+      <g class="float-slow-alt">
+        <path d="M 1216,400 Q 1202,462 1212,516" fill="none" stroke="#c7b8d9" stroke-width="1.6" stroke-opacity="0.7" />
+        <ellipse cx="1216" cy="352" rx="38" ry="46" fill="url(#balloonCoral)" stroke="#751d1b" stroke-width="1.5" />
+        <ellipse cx="1201" cy="332" rx="8" ry="14" transform="rotate(-20 1201 332)" fill="#ffffff" opacity="0.42" />
+        <polygon points="1211,397 1221,397 1216,404" fill="#b33934" />
+      </g>
+
+      <!-- TOP PARTY POPPERS -->
+      <g transform="translate(334, 152) rotate(-32)">
+        <polygon points="0,34 -18,-18 18,-18" fill="#eb5654" stroke="#421426" stroke-width="2" />
+        <line x1="-12" y1="-2" x2="12" y2="-2" stroke="#ffd452" stroke-width="5" />
+        <line x1="-7" y1="14" x2="7" y2="14" stroke="#ffd452" stroke-width="5" />
+        <ellipse cx="0" cy="-18" rx="18" ry="6" fill="#2c1240" stroke="#ffd452" stroke-width="2" />
+        <path d="M -8,-24 Q -24,-46 -12,-60" fill="none" stroke="#ffd452" stroke-width="3" stroke-linecap="round" />
+        <path d="M 2,-26 Q 6,-52 22,-62" fill="none" stroke="#52d6e8" stroke-width="3" stroke-linecap="round" />
+        <path d="M 10,-22 Q 28,-38 36,-48" fill="none" stroke="#ff7a8a" stroke-width="2.8" stroke-linecap="round" />
+      </g>
+
+      <g transform="translate(946, 152) rotate(32)">
+        <polygon points="0,34 -18,-18 18,-18" fill="#eb5654" stroke="#421426" stroke-width="2" />
+        <line x1="-12" y1="-2" x2="12" y2="-2" stroke="#ffd452" stroke-width="5" />
+        <line x1="-7" y1="14" x2="7" y2="14" stroke="#ffd452" stroke-width="5" />
+        <ellipse cx="0" cy="-18" rx="18" ry="6" fill="#2c1240" stroke="#ffd452" stroke-width="2" />
+        <path d="M 8,-24 Q 24,-46 12,-60" fill="none" stroke="#ffd452" stroke-width="3" stroke-linecap="round" />
+        <path d="M -2,-26 Q -6,-52 -22,-62" fill="none" stroke="#52d6e8" stroke-width="3" stroke-linecap="round" />
+        <path d="M -10,-22 Q -28,-38 -36,-48" fill="none" stroke="#ff7a8a" stroke-width="2.8" stroke-linecap="round" />
+      </g>
+
+      <!-- BOTTOM-LEFT PROPS -->
+      <g transform="translate(26, 620) rotate(38)">
+        <polygon points="0,56 -26,-24 26,-24" fill="#eb5654" stroke="#301126" stroke-width="2.5" />
+        <line x1="-18" y1="-2" x2="18" y2="-2" stroke="#ffd452" stroke-width="7" />
+        <line x1="-11" y1="20" x2="11" y2="20" stroke="#ffd452" stroke-width="7" />
+        <ellipse cx="0" cy="-24" rx="26" ry="8" fill="#2d1242" stroke="#ffd452" stroke-width="2.5" />
+        <path d="M -10,-34 Q -24,-64 -6,-82" fill="none" stroke="#ffd452" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 6,-34 Q 22,-66 36,-72" fill="none" stroke="#4cc7f0" stroke-width="3.5" stroke-linecap="round" />
+      </g>
+
+      <g transform="translate(66, 670) rotate(-26)">
+        <rect x="-24" y="10" width="14" height="34" rx="5" fill="#d94e4e" stroke="#221830" stroke-width="2.5" />
+        <rect x="-42" y="-14" width="22" height="28" rx="6" fill="#eb5d52" stroke="#221830" stroke-width="2.5" />
+        <polygon points="-24,-14 34,-34 34,34 -24,14" fill="#f0f4fa" stroke="#221830" stroke-width="2.5" stroke-linejoin="round" />
+        <ellipse cx="34" cy="0" rx="10" ry="34" fill="#e6534b" stroke="#221830" stroke-width="2.5" />
+        <ellipse cx="36" cy="0" rx="5" ry="26" fill="#a82c2c" />
+      </g>
+
+      <!-- BOTTOM-RIGHT PROPS -->
+      <g transform="translate(1206, 636)">
+        <path d="M -22,38 L -42,74 L -28,72 L -20,84 L -6,44 Z" fill="#e65353" stroke="#261430" stroke-width="2" />
+        <path d="M 22,38 L 42,74 L 28,72 L 20,84 L 6,44 Z" fill="#468ad9" stroke="#261430" stroke-width="2" />
+        <path d="M -32,-42 C -58,-42 -58,-4 -26,2" fill="none" stroke="#f0b63a" stroke-width="7" stroke-linecap="round" />
+        <path d="M 32,-42 C 58,-42 58,-4 26,2" fill="none" stroke="#f0b63a" stroke-width="7" stroke-linecap="round" />
+        <path d="M -36,-54 L 36,-54 L 30,-6 C 26,18 14,26 0,26 C -14,26 -26,18 -30,-6 Z" fill="url(#trophyGold)" stroke="#5c360a" stroke-width="2.5" stroke-linejoin="round" />
+        <rect x="-40" y="-58" width="80" height="8" rx="4" fill="#ffe794" stroke="#5c360a" stroke-width="2" />
+        <polygon points="0,-38 5,-25 18,-25 8,-17 12,-4 0,-12 -12,-4 -8,-17 -18,-25 -5,-25" fill="#fff4bd" stroke="#996114" stroke-width="1.8" />
+        <rect x="-9" y="25" width="18" height="20" fill="url(#trophyGold)" stroke="#5c360a" stroke-width="2" />
+        <path d="M -28,45 L 28,45 L 34,68 L -34,68 Z" fill="#3a2359" stroke="#180c2b" stroke-width="2.2" />
+        <rect x="-18" y="51" width="36" height="10" rx="2" fill="#f2c14e" />
+      </g>
+
+      <g transform="translate(1134, 686) rotate(-14)">
+        <rect x="-26" y="-14" width="52" height="44" rx="4" fill="#6cc2e8" stroke="#1e2d4a" stroke-width="2.2" />
+        <rect x="-30" y="-22" width="60" height="12" rx="3" fill="#8ad4f5" stroke="#1e2d4a" stroke-width="2.2" />
+        <rect x="-6" y="-22" width="12" height="52" fill="#f7c84d" stroke="#7d5312" stroke-width="1.5" />
+        <ellipse cx="-10" cy="-27" rx="11" ry="6" transform="rotate(-24 -10 -27)" fill="#ffd866" stroke="#7d5312" stroke-width="1.5" />
+        <ellipse cx="10" cy="-27" rx="11" ry="6" transform="rotate(24 10 -27)" fill="#ffd866" stroke="#7d5312" stroke-width="1.5" />
+      </g>
+
+      <!-- SCATTERED CONFETTI & SPARKLES -->
+      <g>
+        <path d="M 164,172 Q 186,184 176,204 T 198,230" fill="none" stroke="#f07878" stroke-width="5" stroke-linecap="round" opacity="0.88" />
+        <path d="M 38,340 Q 52,350 48,366" fill="none" stroke="#ffd252" stroke-width="5" stroke-linecap="round" />
+        <path d="M 1094,186 Q 1110,206 1090,224 T 1072,256" fill="none" stroke="#f2c45a" stroke-width="5" stroke-linecap="round" opacity="0.9" />
+        <path d="M 1124,436 Q 1138,448 1126,464" fill="none" stroke="#52d6b8" stroke-width="5" stroke-linecap="round" />
+
+        <rect x="208" y="138" width="14" height="7" rx="2" transform="rotate(25 208 138)" fill="#ffd252" />
+        <rect x="1062" y="146" width="14" height="7" rx="2" transform="rotate(-30 1062 146)" fill="#52c8e8" />
+        <rect x="424" y="18" width="14" height="7" rx="2" transform="rotate(35 424 18)" fill="#f06e7a" />
+        <rect x="844" y="24" width="14" height="7" rx="2" transform="rotate(-28 844 24)" fill="#5eb8f0" />
+        <rect x="148" y="440" width="12" height="6" rx="1.5" transform="rotate(-35 148 440)" fill="#f06478" />
+        <rect x="82" y="458" width="12" height="6" rx="1.5" transform="rotate(20 82 458)" fill="#52d6c8" />
+        <rect x="1238" y="476" width="13" height="6" rx="1.5" transform="rotate(30 1238 476)" fill="#e86488" />
+        <rect x="172" y="692" width="14" height="7" rx="2" transform="rotate(28 172 692)" fill="#f26b78" />
+
+        <g class="twinkle" fill="#ffe680">
+          <path d="M 24,284 L 27,291 L 34,294 L 27,297 L 24,304 L 21,297 L 14,294 L 21,291 Z" />
+          <path d="M 1218,170 L 1221,177 L 1228,180 L 1221,183 L 1218,190 L 1215,183 L 1208,180 L 1215,177 Z" />
+          <path d="M 1142,568 L 1146,576 L 1154,580 L 1146,584 L 1142,592 L 1138,584 L 1130,580 L 1138,576 Z" />
+          <path d="M 158,520 L 161,526 L 167,529 L 161,532 L 158,538 L 155,532 L 149,529 L 155,526 Z" />
+          <path d="M 758,14 L 760,20 L 766,22 L 760,24 L 758,30 L 756,24 L 750,22 L 756,20 Z" />
+          <path d="M 1244,548 L 1247,554 L 1253,557 L 1247,560 L 1244,566 L 1241,560 L 1235,557 L 1241,554 Z" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    // เชื่อมคีย์ลัดกับหน้าหลัก (index.html) และเล่นแอนิเมชันเปิดฉากทุกครั้งที่เปิดหน้านี้
+    (function setupDeckBridge() {
+      const EMB = parent !== window;
+      const stageEl = document.getElementById('stage');
+      let deckKeys = ['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'Ctrl+KeyP', 'KeyF'];
+
+      function playEntrance() {
+        if (!stageEl) return;
+        stageEl.classList.remove('entered');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('entered');
+      }
+
+      if (EMB) {
+        window.addEventListener('message', e => {
+          if (e.source !== parent || !e.data) return;
+          if (Array.isArray(e.data.deckKeys)) deckKeys = e.data.deckKeys;
+          if (e.data.deckActive) playEntrance();
+        });
+        window.addEventListener('keydown', e => {
+          const k = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') +
+                    (e.altKey ? 'Alt+' : '') +
+                    (e.shiftKey ? 'Shift+' : '') +
+                    (e.code || e.key);
+          if (k === 'Ctrl+KeyP' || deckKeys.includes(k)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            parent.postMessage({ deck: 'key', k, repeat: e.repeat }, '*');
+          }
+        }, true);
+      }
+
+      playEntrance();
+
+      let idleT = null;
+      function wake() {
+        document.body.classList.remove('idle');
+        clearTimeout(idleT);
+        idleT = setTimeout(() => document.body.classList.add('idle'), 2500);
+      }
+      document.addEventListener('pointermove', wake);
+      wake();
+    })();
+
+    // 1. Scale the 1280x720 stage cleanly to fit any viewport dead-center
+    function fitStage() {
+      const stage = document.getElementById('stage');
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      stage.style.setProperty('--scale', scale);
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    // 2. Place glowing marquee bulbs evenly around the rounded frame perimeter
+    (function populateBulbs() {
+      const container = document.getElementById('marquee-bulbs');
+      const w = 780;
+      const h = 168;
+      const pad = 10;
+      const points = [];
+
+      const topCount = 21;
+      for (let i = 0; i < topCount; i++) {
+        const x = 22 + (i * (w - 44)) / (topCount - 1);
+        points.push([x, pad]);
+      }
+
+      const sideCount = 4;
+      for (let i = 1; i <= sideCount; i++) {
+        const y = 20 + (i * (h - 40)) / (sideCount + 1);
+        points.push([w - pad, y]);
+      }
+
+      for (let i = topCount - 1; i >= 0; i--) {
+        const x = 22 + (i * (w - 44)) / (topCount - 1);
+        points.push([x, h - pad]);
+      }
+
+      for (let i = sideCount; i >= 1; i--) {
+        const y = 20 + (i * (h - 40)) / (sideCount + 1);
+        points.push([pad, y]);
+      }
+
+      points.forEach(([x, y], idx) => {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        b.style.left = `${x}px`;
+        b.style.top = `${y}px`;
+        b.style.animationDelay = `${((idx % 12) * 0.15).toFixed(2)}s`;
+        container.appendChild(b);
+      });
+    })();
+  </script>
+</body>
+</html>

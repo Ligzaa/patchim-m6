@@ -1,36 +1,105 @@
 {
-    "keys":  {
-                 "next":  "ArrowRight",
-                 "prev":  "ArrowLeft",
-                 "fullscreen":  "KeyF",
-                 "settings":  "KeyP",
-                 "stop":  "KeyX",
-                 "random":  "KeyR"
-             },
-    "popups":  [
-
-               ],
-    "songs":  [
-
-              ],
-    "images":  [
-
-               ],
-    "poses":  {
-                  "2":  [
-
-                        ],
-                  "3":  [
-
-                        ],
-                  "4":  [
-
-                        ],
-                  "5":  [
-
-                        ],
-                  "6":  [
-
-                        ]
-              }
+  "keys": {
+    "next": "ArrowRight",
+    "prev": "ArrowLeft",
+    "fullscreen": "KeyF",
+    "settings": "Ctrl+KeyP",
+    "stop": "Shift+Slash",
+    "random": "KeyR",
+    "jigsawOpenAll": "Alt+KeyK",
+    "jigsawCloseAll": "Alt+KeyL"
+  },
+  "slides": {
+    "opening": [],
+    "vtr": []
+  },
+  "jigsawPhoto": "",
+  "bgm": [
+    {
+      "name": "เพลงเปิด",
+      "key": "Shift+KeyO",
+      "file": "https://youtu.be/vEUcQGkg4zo?si=X7hA6O6A-mI_vLLW",
+      "volume": 0.8,
+      "loop": true
+    },
+    {
+      "name": "เพลงปิด",
+      "key": "Shift+KeyP",
+      "file": "https://youtu.be/OjX7v-9UQVo?si=MVhCnIlCPkBThaeN",
+      "volume": 0.8,
+      "loop": true
+    },
+    {
+      "name": "เพลงยาว 3",
+      "key": "Shift+KeyK",
+      "file": "",
+      "volume": 0.8,
+      "loop": true
+    },
+    {
+      "name": "เพลงยาว 4",
+      "key": "Shift+KeyL",
+      "file": "",
+      "volume": 0.8,
+      "loop": true
+    }
+  ],
+  "sfx": [
+    { "name": "GET OUT", "key": "Shift+KeyQ", "file": "media/sounds/GET OUT.mp3", "volume": 1 },
+    { "name": "Mario Jump", "key": "Shift+KeyW", "file": "media/sounds/Mario Jump.mp3", "volume": 1 },
+    { "name": "Metal pipe", "key": "Shift+KeyE", "file": "media/sounds/Metal pipe.mp3", "volume": 1 },
+    { "name": "Minecraft eating", "key": "Shift+KeyR", "file": "media/sounds/Minecraft eating.mp3", "volume": 1 },
+    { "name": "Rizz sound effect", "key": "Shift+KeyT", "file": "media/sounds/Rizz sound effect.mp3", "volume": 1 },
+    { "name": "Sad", "key": "Shift+KeyY", "file": "media/sounds/Sad.mp3", "volume": 1 },
+    { "name": "Taco Bell Bell", "key": "Shift+KeyA", "file": "media/sounds/Taco Bell Bell.mp3", "volume": 1 },
+    { "name": "Two Hours Later", "key": "Shift+KeyS", "file": "media/sounds/Two Hours Later.mp3", "volume": 1 },
+    { "name": "Wow", "key": "Shift+KeyD", "file": "media/sounds/Wow.mp3", "volume": 1 },
+    { "name": "a ram sam sam", "key": "Shift+KeyF", "file": "media/sounds/a ram sam sam.mp3", "volume": 1 },
+    { "name": "gegagedigedagedago", "key": "Shift+KeyG", "file": "media/sounds/gegagedigedagedago.mp3", "volume": 1 },
+    { "name": "huh!", "key": "Shift+KeyH", "file": "media/sounds/huh!.mp3", "volume": 1 },
+    { "name": "laugh", "key": "Shift+KeyZ", "file": "media/sounds/laugh.mp3", "volume": 1 },
+    { "name": "mewing", "key": "Shift+KeyX", "file": "media/sounds/mewing.mp3", "volume": 1 },
+    { "name": "outro music", "key": "Shift+KeyC", "file": "media/sounds/outro music.mp3", "volume": 1 },
+    { "name": "rizz", "key": "Shift+KeyV", "file": "media/sounds/rizz.mp3", "volume": 1 },
+    { "name": "romantic", "key": "Shift+KeyB", "file": "media/sounds/romantic.mp3", "volume": 1 },
+    { "name": "sleeping", "key": "Shift+KeyN", "file": "media/sounds/sleeping.mp3", "volume": 1 },
+    { "name": "sus", "key": "Shift+KeyU", "file": "media/sounds/sus.mp3", "volume": 1 },
+    { "name": "the prowler", "key": "Shift+KeyJ", "file": "media/sounds/the prowler.mp3", "volume": 1 },
+    { "name": "yipee", "key": "Shift+KeyM", "file": "media/sounds/yipee.mp3", "volume": 1 },
+    { "name": "you are my sunshine_Lebron", "key": "Shift+KeyI", "file": "media/sounds/you are my sunshine_Lebron.mp3", "volume": 1 }
+  ],
+  "popups": [],
+  "songs": [
+    { "name": "GET OUT", "file": "media/sounds/GET OUT.mp3" },
+    { "name": "Mario Jump", "file": "media/sounds/Mario Jump.mp3" },
+    { "name": "Metal pipe", "file": "media/sounds/Metal pipe.mp3" },
+    { "name": "Minecraft eating", "file": "media/sounds/Minecraft eating.mp3" },
+    { "name": "Rizz sound effect", "file": "media/sounds/Rizz sound effect.mp3" },
+    { "name": "Sad", "file": "media/sounds/Sad.mp3" },
+    { "name": "Taco Bell Bell", "file": "media/sounds/Taco Bell Bell.mp3" },
+    { "name": "Two Hours Later", "file": "media/sounds/Two Hours Later.mp3" },
+    { "name": "Wow", "file": "media/sounds/Wow.mp3" },
+    { "name": "a ram sam sam", "file": "media/sounds/a ram sam sam.mp3" },
+    { "name": "gegagedigedagedago", "file": "media/sounds/gegagedigedagedago.mp3" },
+    { "name": "huh!", "file": "media/sounds/huh!.mp3" },
+    { "name": "laugh", "file": "media/sounds/laugh.mp3" },
+    { "name": "mewing", "file": "media/sounds/mewing.mp3" },
+    { "name": "outro music", "file": "media/sounds/outro music.mp3" },
+    { "name": "rizz", "file": "media/sounds/rizz.mp3" },
+    { "name": "romantic", "file": "media/sounds/romantic.mp3" },
+    { "name": "sleeping", "file": "media/sounds/sleeping.mp3" },
+    { "name": "sus", "file": "media/sounds/sus.mp3" },
+    { "name": "the prowler", "file": "media/sounds/the prowler.mp3" },
+    { "name": "yipee", "file": "media/sounds/yipee.mp3" },
+    { "name": "you are my sunshine_Lebron", "file": "media/sounds/you are my sunshine_Lebron.mp3" }
+  ],
+  "images": [],
+  "poses": {
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
+  }
 }

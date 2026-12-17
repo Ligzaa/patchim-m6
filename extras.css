@@ -1,5 +1,5 @@
 /* ป๊อปอัป */
-#pop{position:fixed;inset:0;z-index:10;pointer-events:none;display:grid;place-items:center}
+#pop{position:fixed;inset:0;z-index:25;pointer-events:none;display:grid;place-items:center}
 #pop>*{grid-area:1/1}
 #pop>img,#pop>video{max-width:80vw;max-height:80vh;animation:popIn .3s ease-out}
 #pop>canvas{position:absolute;inset:0}
@@ -7,34 +7,97 @@
 @keyframes popIn{from{opacity:0;transform:scale(.8)}}
 @keyframes flash{from{opacity:.9}to{opacity:0}}
 
-/* บทลงโทษ */
-.punish .stage{position:absolute;inset:24px 24px 100px}
-.punish .pose{position:absolute;inset:0}
-.punish .pose img{width:100%;height:100%;object-fit:contain;animation:popIn .35s ease-out}
-.punish .hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
-.punish .hint h1{font:600 clamp(40px,9vw,150px)/1.3 "Mitr","IBM Plex Sans Thai",sans-serif;margin:0}
-.punish .hint p{margin:0;font-size:clamp(18px,1.800vw,26px)}
-.punish .ctl{position:absolute;left:24px;right:24px;bottom:24px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap-reverse}
-.punish .groups{display:flex;gap:6px}
-.punish .ctl button{background:transparent;color:#fff;border-color:#fff8;padding:8px 16px}
-.punish .ctl .main,.punish .ctl [aria-pressed=true]{background:#fff;color:#1450c8;border-color:#fff}
+/* หน้าบทลงโทษ (Overlay บนเกม 1 — ใช้ระบบเดิม) */
+#punishOverlay{position:fixed;inset:0;z-index:15;background:#1450c8;color:#fff;display:none}
+#punishOverlay.open{display:block}
+#punishOverlay .pun-top{position:absolute;top:18px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;z-index:2}
+#punishOverlay .pun-badge{font:600 16px/1.3 "Mitr","IBM Plex Sans Thai",sans-serif;padding:6px 14px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff44}
+#punishOverlay .pun-winners{font-size:17px;color:#e4eeff;display:flex;gap:14px;flex-wrap:wrap}
+#punishOverlay .pun-winners b{color:#ffd23f}
+#punishOverlay .stage{position:absolute;inset:74px 24px 104px}
+#punishOverlay .pose{position:absolute;inset:0}
+#punishOverlay .pose img{width:100%;height:100%;object-fit:contain;animation:popIn .35s ease-out}
+#punishOverlay .hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+#punishOverlay .hint h1{font:600 clamp(40px,8vw,130px)/1.3 "Mitr","IBM Plex Sans Thai",sans-serif;margin:0}
+#punishOverlay .hint p{margin:0;font-size:clamp(18px,1.8vw,26px);color:#ffffffdd}
+#punishOverlay .ctl{position:absolute;left:24px;right:24px;bottom:24px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+#punishOverlay .groups{display:flex;gap:6px;flex-wrap:wrap}
+#punishOverlay .ctl button{background:transparent;color:#fff;border-color:#fff8;padding:8px 16px}
+#punishOverlay .ctl .main,#punishOverlay .ctl [aria-pressed=true]{background:#fff;color:#1450c8;border-color:#fff}
+#punishOverlay .ctl .go-next{background:#ffd23f;color:#0b1b3a;border-color:#ffd23f;margin-left:12px}
 
-/* หน้าตั้งค่า */
-#settings{width:min(960px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:20px;padding:28px 32px;background:#fff;color:#0b1b3a;font-size:16px}
-#settings::backdrop{background:#0a2a6bcc}
-#settings h2,#settings h3{font-family:"Mitr","IBM Plex Sans Thai",sans-serif;font-weight:600;margin:0}
-#settings h3{margin-top:24px;font-size:20px}
-#settings .note{margin:4px 0 12px;color:#55637d}
-#settings button{min-height:40px;padding:4px 16px;border-radius:10px;border-color:#b9c9e6;background:#fff;color:#0b1b3a;font-weight:500}
+/* กล่องรหัสผ่าน Admin */
+#pwDialog{width:min(380px,92vw);border:0;border-radius:20px;padding:28px;background:#fff;color:#0b1b3a;font-size:16px;text-align:center}
+#pwDialog::backdrop{background:#061433d9;backdrop-filter:blur(4px)}
+#pwDialog h2{font:600 24px/1.3 "Mitr","IBM Plex Sans Thai",sans-serif;margin:0 0 6px}
+#pwDialog p{margin:0 0 18px;color:#55637d;font-size:15px}
+#pwDialog input{width:100%;font:600 28px/1.2 "Mitr",sans-serif;letter-spacing:.35em;text-align:center;padding:12px;border:2px solid #b9c9e6;border-radius:12px;color:#0b1b3a;background:#f8faff}
+#pwDialog input:focus{outline:none;border-color:#1450c8}
+#pwDialog .pw-err{color:#b3261e;min-height:1.4em;margin:10px 0 14px;font-size:14px}
+#pwDialog .pw-acts{display:flex;gap:10px;justify-content:center}
+#pwDialog button{min-height:42px;padding:6px 20px;border-radius:10px;border:1px solid #b9c9e6;background:#fff;color:#0b1b3a}
+#pwDialog button.main{background:#1450c8;border-color:#1450c8;color:#fff}
+
+/* หน้าตั้งค่า / ระบบหลังบ้าน (Ctrl+P) */
+#settings{width:min(1040px,95vw);max-height:92vh;border:0;border-radius:20px;padding:0;background:#f4f7fc;color:#0b1b3a;font-size:15px;overflow:hidden}
+#settings[open]{display:flex;flex-direction:column}
+#settings::backdrop{background:#061433d9;backdrop-filter:blur(4px)}
+.adm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;background:#fff;border-bottom:1px solid #dbe4f3;flex-wrap:wrap}
+.adm-head h2{font:600 22px/1.2 "Mitr","IBM Plex Sans Thai",sans-serif;margin:0;display:flex;align-items:center;gap:10px}
+.adm-mode{font:500 13px/1 "IBM Plex Sans Thai",sans-serif;padding:5px 10px;border-radius:999px;background:#fff3cd;color:#7a4f00;border:1px solid #f0d58c}
+.adm-mode.cloud{background:#e6f6ee;color:#0b6b4f;border-color:#a3dec0}
+.adm-tabs{display:flex;gap:6px;padding:10px 24px;background:#fff;border-bottom:1px solid #dbe4f3;overflow-x:auto}
+.adm-tabs button{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:#4a5a78;font-weight:500;font-size:15px;white-space:nowrap}
+.adm-tabs button:hover{background:#eef3fc}
+.adm-tabs button.on{background:#1450c8;color:#fff}
+.adm-body{flex:1;overflow:auto;padding:20px 24px}
+.adm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:#fff;border-top:1px solid #dbe4f3;flex-wrap:wrap}
+.adm-foot .msg{color:#b3261e;margin:0;font-size:14px}
+.adm-foot .btns{display:flex;gap:8px;flex-wrap:wrap}
+
+#settings button{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid #b9c9e6;background:#fff;color:#0b1b3a;font-weight:500;font-size:14px}
+#settings button:hover{background:#f0f5ff}
 #settings button.main{background:#1450c8;border-color:#1450c8;color:#fff}
-#settings .key.wait{background:#1450c8;color:#fff}
-#settings .keyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px 32px}
-#settings .keyGrid>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#settings .popRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px;align-items:end;padding:16px 0;border-bottom:1px solid #d5dfef;margin-bottom:8px}
-#settings label span{display:block;font-size:14px;color:#55637d}
-#settings input:not([type=checkbox]),#settings select{font:inherit;width:100%;min-height:40px;border:1px solid #b9c9e6;border-radius:10px;padding:4px 10px;background:#fff;color:inherit}
+#settings button.main:hover{background:#0f41a6}
+#settings button.danger{color:#b3261e;border-color:#ecc6c4}
+#settings button.danger:hover{background:#fdf2f2}
+#settings .key.wait{background:#1450c8;color:#fff;border-color:#1450c8}
+#settings input:not([type=checkbox]),#settings select{font:inherit;width:100%;min-height:38px;border:1px solid #b9c9e6;border-radius:9px;padding:5px 10px;background:#fff;color:inherit}
 #settings input[type=range]{padding:0}
-#settings input[type=checkbox]{width:22px;height:22px}
-#settings .rowBtns,#settings .foot{display:flex;gap:8px;flex-wrap:wrap}
-#settings .msg{color:#b3261e;min-height:1.5em;margin:12px 0}
+#settings input[type=checkbox]{width:20px;height:20px}
+#settings label span{display:block;font-size:13px;color:#55637d;margin-bottom:3px}
+
+/* การ์ดในระบบหลังบ้าน */
+.adm-card{background:#fff;border:1px solid #dbe4f3;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.adm-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.adm-card-head h3{font:600 17px/1.3 "Mitr","IBM Plex Sans Thai",sans-serif;margin:0}
+.adm-card-head .sub{font-size:13px;color:#55637d}
+.adm-addbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.adm-addbar input{flex:1;min-width:180px}
+.adm-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.adm-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e2eaf6;border-radius:10px;background:#f9fbff}
+.adm-item .thumb{width:56px;height:40px;object-fit:cover;border-radius:6px;background:#0b1b3a;flex:none}
+.adm-item .ico{width:56px;height:40px;display:grid;place-items:center;border-radius:6px;background:#e6eefc;color:#1450c8;font-weight:700;font-size:12px;flex:none}
+.adm-item .meta{flex:1;min-width:0}
+.adm-item .meta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-item .meta small{display:block;font-size:12px;color:#55637d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-item .acts{display:flex;gap:4px;flex:none}
+.adm-item .acts button{min-height:32px;padding:2px 9px;font-size:13px}
+
+/* กริดรูปบทลงโทษและจิกซอว์ */
+.pose-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pose-tabs button.on{background:#1450c8;color:#fff;border-color:#1450c8}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.thumb-card{position:relative;border:1px solid #dbe4f3;border-radius:10px;overflow:hidden;background:#0b1b3a;aspect-ratio:4/3}
+.thumb-card img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-card button{position:absolute;top:6px;right:6px;min-height:26px;width:26px;padding:0;border-radius:999px;background:#000000b3;color:#fff;border:1px solid #ffffff55;font-size:14px;line-height:1}
+.jig-preview{width:100%;max-width:560px;aspect-ratio:1129/565;border-radius:12px;overflow:hidden;border:1px solid #dbe4f3;background:#000;margin:10px 0}
+.jig-preview img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* กริดคีย์ลัดและป๊อปอัป */
+.keyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 28px}
+.keyGrid>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #edf2fa}
+.popRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px;align-items:end;padding:14px;border:1px solid #dbe4f3;border-radius:12px;background:#f9fbff;margin-bottom:10px}
+.rowBtns{display:flex;gap:8px;flex-wrap:wrap}
+.note{margin:4px 0 10px;color:#55637d;font-size:14px}
 #settings :focus-visible{outline:3px solid #8fbcff;outline-offset:2px}

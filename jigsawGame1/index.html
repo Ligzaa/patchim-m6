@@ -4,31 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>จิกซอว์</title>
-<meta name="claude:search" content="A black jigsaw board that starts empty. Clicking a piece slot reveals that part of a group photo, one piece at a time, until the whole picture shows. A counter tracks placed pieces; host controls reveal everything, undo, reset and go fullscreen, with keyboard shortcuts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/*
-VOICE: quiet, functional, a display at an event
-IDEA: an empty puzzle tray waiting for pieces
-PICTURE: the board itself, full width
-COLOUR and TYPE: black only, grey outlines; IBM Plex Sans Thai
-LAYOUT: one thin bar of controls, board below
-*/
 :root{color-scheme:dark;--bg:#000;--ink:#e6e6e6;--mute:#7a7a7a;--line:#2c2c2c;--slot:#0d0d0d;--slot-h:#171717}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(3vw,14px)}
-h1{font-size:17px;font-weight:500;margin:0;margin-inline-end:auto}
-.count{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.count b{color:var(--ink);font-weight:500}
-button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 14px;cursor:pointer}
-button:hover{border-color:#555}
-button:focus-visible{outline:2px solid #888;outline-offset:2px}
-button.warn{border-color:#8a3a3a;color:#f0b4b4}
-main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 max(3vw,14px) max(3vw,14px)}
-.board{width:100%;max-width:calc((100vh - 90px) * 1129 / 565);aspect-ratio:1129/565;position:relative}
+html,body{height:100%;width:100%;margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow:hidden}
+main{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:0}
+.board{width:100vw;max-width:calc(100vh * 1129 / 565);max-height:100vh;aspect-ratio:1129/565;position:relative}
 svg{display:block;width:100%;height:100%;overflow:visible}
 .pc{fill:var(--slot);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .6s ease,stroke-opacity .6s ease}
 .pc:hover{fill:var(--slot-h)}
@@ -36,77 +19,75 @@ svg{display:block;width:100%;height:100%;overflow:visible}
 .pc:focus-visible{stroke:#9a9a9a;stroke-opacity:1;stroke-width:2}
 .pc.on{fill-opacity:0;stroke-opacity:0}
 .pc.on:hover{fill:#fff;fill-opacity:.06}
-.done{color:var(--ink)}
-header{transition:opacity .3s}
-.fsmode header{position:fixed;inset:0 0 auto 0;z-index:2;background:linear-gradient(#000e,#0000)}
-.fsmode main{padding:0}
-.fsmode .board{max-width:calc(100vh * 1129 / 565)}
-.idle header,.bar-off header{opacity:0;pointer-events:none}
 .idle,.idle .pc{cursor:none}
-.bar-off:not(.fsmode) main{padding-top:max(3vw,14px)}
-.bar-off:not(.fsmode) .board{max-width:calc((100vh - 2*max(3vw,14px)) * 1129 / 565)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111e;border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;white-space:nowrap}
 .toast.show{opacity:1}
-dialog{background:#0b0b0b;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:22px 26px;max-width:min(92vw,420px)}
+dialog{background:#0b0b0b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px 26px;max-width:min(92vw,420px)}
 dialog::backdrop{background:#000c}
 dialog h2{font-size:17px;font-weight:500;margin:0 0 12px}
 dialog table{border-collapse:collapse;width:100%}
 dialog td{padding:6px 0;vertical-align:top}
 dialog td:first-child{width:5.5em;color:var(--mute);white-space:nowrap}
 kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--ink)}
-dialog button{margin-top:16px}
+.hint-note{margin:12px 0 0;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}}
-@media (max-width:600px){h1{width:100%}}
 </style>
 </head>
 <body>
-<header>
-  <h1>จิกซอว์</h1>
-  <span class="count" id="count" aria-live="polite">ใส่แล้ว <b>0</b> / 40</span>
-  <button id="undo" type="button">ย้อนกลับ</button>
-  <button id="all" type="button">เปิดทั้งหมด</button>
-  <button id="reset" type="button">เริ่มใหม่</button>
-  <button id="fs" type="button">เต็มจอ</button>
-  <button id="keys" type="button">คีย์ลัด</button>
-</header>
 <main>
   <div class="board" id="board">
     <svg id="svg" viewBox="0 0 1129 565" role="img" aria-label="กระดานจิกซอว์">
-      <image href="photo.jpg" x="0" y="0" width="1129" height="565" preserveAspectRatio="none"/>
+      <image id="photo" href="photo.jpg" x="0" y="0" width="1129" height="565" preserveAspectRatio="xMidYMid slice"/>
       <g id="pieces"></g>
     </svg>
   </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="help">
-  <h2>คีย์ลัด</h2>
+  <h2>คีย์ลัดเกมจิกซอว์</h2>
   <table>
-    <tr><td><kbd>F</kbd></td><td>เข้าหรือออกจากโหมดเต็มจอ</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>ย้อนกลับการกดล่าสุด</td></tr>
+    <tr><td><kbd>Alt + K</kbd></td><td>เปิดทุกชิ้นทันที</td></tr>
+    <tr><td><kbd>Alt + L</kbd></td><td>ปิดทุกชิ้นทันที</td></tr>
     <tr><td><kbd>A</kbd></td><td>เปิดทุกชิ้น (กดสองครั้ง)</td></tr>
     <tr><td><kbd>R</kbd></td><td>เริ่มใหม่ ปิดทุกชิ้น (กดสองครั้ง)</td></tr>
-    <tr><td><kbd>Z</kbd></td><td>ย้อนกลับการกดล่าสุด</td></tr>
-    <tr><td><kbd>H</kbd></td><td>ซ่อนหรือแสดงแถบปุ่มด้านบน</td></tr>
+    <tr><td><kbd>F</kbd></td><td>เข้าหรือออกจากโหมดเต็มจอ</td></tr>
     <tr><td><kbd>K</kbd></td><td>เปิดหรือปิดหน้าคีย์ลัดนี้</td></tr>
+    <tr><td><kbd>→</kbd></td><td>ไปสไลด์ถัดไป (VTR)</td></tr>
   </table>
-  <button id="help-close" type="button">ปิด</button>
+  <p class="hint-note">กด <kbd>K</kbd> หรือ <kbd>Esc</kbd> เพื่อปิด</p>
 </dialog>
 <script>
 {
 const E={"xs":[0,114,227,342,458,573,688,802,916,1031,1129],"ys":[0,144,284,426,565],"v":[[[75,1,16,21],[214,-1,16,19],[354,1,17,19],[498,-1,24,21]],[[81,-1,18,22],[213,1,17,19],[364,-1,19,16],[495,1,16,21]],[[72,1,20,19],[218,-1,18,17],[355,1,17,22],[496,-1,18,22]],[[90,-1,16,22],[200,1,16,17],[357,-1,16,22],[491,1,16,21]],[[84,1,16,21],[210,-1,16,21],[357,1,17,22],[493,-1,16,22]],[[82,-1,16,22],[205,1,16,16],[358,-1,16,20],[489,1,16,21]],[[72,1,20,19],[211,-1,16,21],[348,1,16,17],[491,-1,16,18]],[[72,-1,20,19],[209,1,17,21],[362,-1,16,21],[498,1,16,21]],[[72,1,20,19],[220,-1,16,18],[350,1,17,22],[504,-1,22,18]]],"h":[[[61,-1,16,20],[173,1,19,22],[285,-1,16,22],[404,1,16,22],[517,-1,19,22],[634,1,16,22],[751,-1,16,21],[863,1,16,22],[972,-1,17,19],[1080,1,16,16]],[[51,1,16,16],[167,-1,21,22],[287,1,16,20],[402,-1,17,20],[515,1,19,16],[635,-1,23,22],[739,1,17,17],[864,-1,19,22],[973,1,20,19],[1087,-1,17,20]],[[53,-1,20,22],[170,1,20,19],[279,-1,23,22],[412,1,19,17],[521,-1,21,22],[635,1,18,22],[740,-1,16,16],[875,1,22,16],[978,-1,18,22],[1091,1,16,19]]]};
-// อยู่ในสไลด์รวม: ส่งปุ่มลูกศรให้หน้าหลักเลื่อนสไลด์ (ยกเว้นตอนพิมพ์)
-if(parent!==window){
-  let deckKeys=['ArrowRight','PageDown','ArrowLeft','PageUp']; // หน้าหลักส่งรายการคีย์ลัดมาให้
-  window.addEventListener('message',e=>{if(e.source===parent&&e.data&&Array.isArray(e.data.deckKeys))deckKeys=e.data.deckKeys});
+const EMB=parent!==window;
+
+// เชื่อมกับหน้าหลัก: รับคีย์ลัด, สถานะเต็มจอ และรูปจิกซอว์จากระบบหลังบ้าน
+let deckKeys=['ArrowRight','PageDown','ArrowLeft','PageUp','Ctrl+KeyP','Alt+KeyK','Alt+KeyL'];
+let deckFs=false;
+if(EMB){
+  window.addEventListener('message',e=>{
+    if(e.source!==parent||!e.data)return;
+    if(Array.isArray(e.data.deckKeys))deckKeys=e.data.deckKeys;
+    if('deckFs' in e.data){deckFs=!!e.data.deckFs;wake()}
+    if('deckJigsawPhoto' in e.data){
+      document.getElementById('photo').setAttribute('href',e.data.deckJigsawPhoto||'photo.jpg');
+    }
+    if(e.data.deckJigsawCmd==='openAll')revealAll();
+    else if(e.data.deckJigsawCmd==='closeAll')resetAll();
+  });
   window.addEventListener('keydown',e=>{
-    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     const k=(e.ctrlKey||e.metaKey?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+(e.code||e.key);
-    if(deckKeys.includes(k)){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deck:'key',k,repeat:e.repeat},'*')}
+    if(k==='Ctrl+KeyP'||deckKeys.includes(k)){
+      e.preventDefault();e.stopImmediatePropagation();
+      parent.postMessage({deck:'key',k,repeat:e.repeat},'*');
+    }
   },true);
 }
+
 const KEY='jigsaw-reveal-v1';
 const NC=E.xs.length-1, NR=E.ys.length-1, N=NC*NR, NECK=7;
 
-// knob bump as points along an edge; u runs along the edge, w across it
 function bump(k){
   const [p,side,d,r]=k;
   const w0=Math.max(0,d-Math.sqrt(Math.max(r*r-NECK*NECK,0)));
@@ -116,13 +97,13 @@ function bump(k){
   pts.push([p+NECK,0]);
   return {side,pts};
 }
-function hEdge(row,i){ // horizontal line at ys[row], piece column i; returns points left->right
+function hEdge(row,i){
   const Y=E.ys[row], x0=E.xs[i], x1=E.xs[i+1];
   if(row===0||row===NR) return [[x0,Y],[x1,Y]];
   const b=bump(E.h[row-1][i]);
   return [[x0,Y],...b.pts.map(([u,w])=>[u,Y+b.side*w]),[x1,Y]];
 }
-function vEdge(col,j){ // vertical line at xs[col], piece row j; points top->bottom
+function vEdge(col,j){
   const X=E.xs[col], y0=E.ys[j], y1=E.ys[j+1];
   if(col===0||col===NC) return [[X,y0],[X,y1]];
   const b=bump(E.v[col-1][j]);
@@ -145,11 +126,10 @@ for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){
 }
 g.innerHTML=ph;
 const P=[...g.children];
-const count=document.getElementById('count');
 function render(){
   P.forEach((el,n)=>{const v=on.has(n);el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)});
-  count.innerHTML=on.size===N?'<span class="done">ครบทุกชิ้นแล้ว</span>':'ใส่แล้ว <b>'+on.size+'</b> / '+N;
 }
+
 const hist=[];
 function commit(next){hist.push(new Set(on));if(hist.length>200)hist.shift();on=next;save();render()}
 function toggle(n){const s=new Set(on);s.has(n)?s.delete(n):s.add(n);commit(s)}
@@ -170,66 +150,62 @@ function revealAll(){
   rest.sort((a,b)=>((a%NC)+Math.floor(a/NC))-((b%NC)+Math.floor(b/NC)));
   rest.forEach((n,k)=>staging.push(setTimeout(()=>{on.add(n);save();render()},reduce?0:k*45)));
 }
-function resetAll(){staging.forEach(clearTimeout);staging=[];if(!on.size)return;commit(new Set())}
+function resetAll(){staging.forEach(clearTimeout);staging=[];if(!on.size)return;commit(new Set());toast('เริ่มใหม่แล้ว')}
 
-// two-press confirm, shared by buttons and keys
+// ยืนยันด้วยการกดปุ่มคีย์ลัดสองครั้งภายใน 3 วินาที
 const armed={};
-function confirmTwice(id,label,msg,fn){
-  const b=document.getElementById(id);
-  if(armed[id]){clearTimeout(armed[id]);delete armed[id];b.classList.remove('warn');b.textContent=label;fn();return}
-  b.classList.add('warn');b.textContent='กดอีกครั้ง';toast(msg);
-  armed[id]=setTimeout(()=>{delete armed[id];b.classList.remove('warn');b.textContent=label},3000);
+function confirmTwice(id,msg,fn){
+  if(armed[id]){clearTimeout(armed[id]);delete armed[id];fn();return}
+  toast(msg);
+  armed[id]=setTimeout(()=>{delete armed[id]},3000);
 }
-const doAll=()=>confirmTwice('all','เปิดทั้งหมด','กดอีกครั้งเพื่อเปิดทุกชิ้น',revealAll);
-const doReset=()=>confirmTwice('reset','เริ่มใหม่','กดอีกครั้งเพื่อปิดทุกชิ้น',resetAll);
-document.getElementById('all').addEventListener('click',doAll);
-document.getElementById('reset').addEventListener('click',doReset);
-document.getElementById('undo').addEventListener('click',undo);
+const doAll=()=>confirmTwice('all','กด A อีกครั้งเพื่อเปิดทุกชิ้น',revealAll);
+const doReset=()=>confirmTwice('reset','กด R อีกครั้งเพื่อปิดทุกชิ้น',resetAll);
 
-// fullscreen: on by default, entered on the first click or key press (browsers need one)
-const FSK=KEY+'-fs';let wantFs=true;
-try{wantFs=localStorage.getItem(FSK)!=='0'}catch(e){}
-const EMB=parent!==window;let deckFs=false;const isFs=()=>EMB?deckFs:!!document.fullscreenElement;
-window.addEventListener('message',e=>{if(EMB&&e.source===parent&&e.data&&'deckFs' in e.data){if(deckFs&&!e.data.deckFs)wantFs=false;deckFs=!!e.data.deckFs;fsUI();wake()}});
+// เต็มจออัตโนมัติเสมอเมื่อมีการคลิกหรือกดปุ่ม
+let wantFs=true;
+const isFs=()=>EMB?deckFs:!!document.fullscreenElement;
 const fsOK=!!(document.documentElement.requestFullscreen);
-async function enterFs(){if(EMB){if(!deckFs)parent.postMessage({deck:'fs-on'},'*');return}if(!fsOK||document.fullscreenElement)return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}}
-async function setFs(v){wantFs=v;try{localStorage.setItem(FSK,v?'1':'0')}catch(e){}
-  if(v)await enterFs();else if(EMB)parent.postMessage({deck:'fs-off'},'*');else if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}}
-const toggleFs=()=>setFs(!isFs());
-document.getElementById('fs').addEventListener('click',e=>{e.stopPropagation();toggleFs()});
-document.addEventListener('pointerdown',()=>{if(wantFs)enterFs()},true);
-const fsBtn=document.getElementById('fs');
-function fsUI(){const f=isFs();document.body.classList.toggle('fsmode',f);fsBtn.textContent=f?'ออกจากเต็มจอ':'เต็มจอ';if(!f)document.body.classList.remove('idle')}
-document.addEventListener('fullscreenchange',fsUI);
+async function enterFs(){
+  if(EMB){if(!deckFs)parent.postMessage({deck:'fs-on'},'*');return}
+  if(!fsOK||document.fullscreenElement)return;
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+}
+async function toggleFs(){
+  wantFs=!isFs();
+  if(wantFs)await enterFs();
+  else if(EMB)parent.postMessage({deck:'fs-off'},'*');
+  else if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+}
+document.addEventListener('pointerdown',()=>{if(wantFs&&!isFs())enterFs()},true);
 
-// in fullscreen the control bar and cursor hide after a few idle seconds
 let idleT=null;
-function wake(){document.body.classList.remove('idle');clearTimeout(idleT);if(isFs())idleT=setTimeout(()=>document.body.classList.add('idle'),2500)}
-document.addEventListener('pointermove',wake);document.addEventListener('fullscreenchange',wake);
-
-let barOff=false;
-function toggleBar(){barOff=!barOff;document.body.classList.toggle('bar-off',barOff);toast(barOff?'ซ่อนแถบปุ่มแล้ว กด H เพื่อแสดง':'แสดงแถบปุ่มแล้ว')}
+function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)}
+document.addEventListener('pointermove',wake);
+document.addEventListener('fullscreenchange',wake);
 
 const help=document.getElementById('help');
 function toggleHelp(){if(help.open)help.close();else{try{help.showModal()}catch(e){help.setAttribute('open','')}}}
-document.getElementById('keys').addEventListener('click',toggleHelp);
-document.getElementById('help-close').addEventListener('click',()=>help.close());
 
 document.addEventListener('keydown',e=>{
+  if(e.altKey&&!EMB){
+    if(e.code==='KeyK'){e.preventDefault();revealAll();return}
+    if(e.code==='KeyL'){e.preventDefault();resetAll();return}
+  }
   if(e.altKey||e.metaKey&&e.key.toLowerCase()!=='z')return;
   const k=e.key.toLowerCase(), code=e.code;
   const is=(ch,c)=>k===ch||code===c;
   if(wantFs&&!isFs()&&!is('f','KeyF'))enterFs();
   if(is('z','KeyZ')){e.preventDefault();undo();return}
   if(e.ctrlKey)return;
-  if(help.open&&!is('k','KeyK'))return;
+  if(help.open&&!is('k','KeyK')&&e.key!=='Escape')return;
   if(is('f','KeyF')){e.preventDefault();toggleFs()}
   else if(is('a','KeyA')){e.preventDefault();doAll()}
   else if(is('r','KeyR')){e.preventDefault();doReset()}
-  else if(is('h','KeyH')){e.preventDefault();toggleBar()}
   else if(is('k','KeyK')||k==='?'){e.preventDefault();toggleHelp()}
 });
-fsUI();render();
+
+render();wake();
 }
 </script>
 </body>

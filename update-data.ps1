@@ -1,4 +1,4 @@
-# Scans poses/2..6, media/sounds and media/images, and rewrites those lists in data.json.
+# Scans poses/2..7, media/sounds and media/images, and rewrites those lists in data.json.
 # Shortcut keys and pop-ups already in data.json are kept.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -29,7 +29,7 @@ $songs = @(Get-Rel 'media/sounds' $snd | ForEach-Object {
 })
 $images = @(Get-Rel 'media/images' ($pic + $vid))
 $poses = [ordered]@{}
-foreach ($g in 2..6) { $poses["$g"] = @(Get-Rel "poses/$g" $pic) }
+foreach ($g in 2..7) { $poses["$g"] = @(Get-Rel "poses/$g" $pic) }
 
 $keys = [pscustomobject]@{}
 if ($old -and $old.keys) { $keys = $old.keys }
@@ -41,4 +41,4 @@ $out = [ordered]@{ keys = $keys; popups = $popups; songs = $songs; images = $ima
 
 Write-Host "data.json updated"
 Write-Host ("songs: {0}   pop-up images: {1}" -f $songs.Count, $images.Count)
-foreach ($g in 2..6) { Write-Host ("poses for {0} people: {1}" -f $g, $poses["$g"].Count) }
+foreach ($g in 2..7) { Write-Host ("poses for {0} people: {1}" -f $g, $poses["$g"].Count) }

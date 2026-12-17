@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ปัจฉิมรุ่นพี่ ม.6 — ด้วยรักและกำลังใจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mitr:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#07090f;
+  color:#fff;
+  font-family:"IBM Plex Sans Thai",system-ui,sans-serif;
+  user-select:none;
+}
+.idle{cursor:none}
+
+/* พื้นหลังสไลด์โชว์ 10 รูปวนซ้ำแบบนุ่มนวล */
+.bg-stage{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:#07090f;
+}
+.bg-layer{
+  position:absolute;
+  inset:-3%;
+  width:106%;
+  height:106%;
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  transition:opacity 2.4s ease-in-out;
+  will-change:opacity,transform;
+}
+.bg-layer.show{opacity:1}
+
+@keyframes kb-a{
+  0%{transform:scale(1.00) translate3d(-1.2%, -0.6%, 0)}
+  100%{transform:scale(1.09) translate3d(1.2%, 0.8%, 0)}
+}
+@keyframes kb-b{
+  0%{transform:scale(1.08) translate3d(1.2%, -0.8%, 0)}
+  100%{transform:scale(1.00) translate3d(-1.0%, 0.8%, 0)}
+}
+@keyframes kb-c{
+  0%{transform:scale(1.02) translate3d(0, 1.0%, 0)}
+  100%{transform:scale(1.10) translate3d(0, -1.0%, 0)}
+}
+.kb-a{animation:kb-a 11s ease-in-out forwards}
+.kb-b{animation:kb-b 11s ease-in-out forwards}
+.kb-c{animation:kb-c 11s ease-in-out forwards}
+
+/* ม่านแสงอุ่นๆ ช่วยให้ตัวหนังสืออ่านง่ายโดยยังเห็นภาพชัดเจน */
+.scrim{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at center, rgba(8,11,20,0.16) 0%, rgba(7,9,16,0.56) 100%),
+    linear-gradient(180deg, rgba(8,10,18,0.34) 0%, rgba(8,10,18,0.12) 45%, rgba(8,10,18,0.44) 100%);
+  z-index:1;
+}
+
+/* แสงโบเก้ลอยเบาๆ */
+.bokeh-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:2;
+}
+.bokeh{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,232,175,0.45) 0%, rgba(255,214,140,0) 70%);
+  filter:blur(2px);
+  opacity:0;
+  animation:bokeh-float var(--dur,16s) ease-in-out infinite;
+  animation-delay:var(--delay,0s);
+}
+@keyframes bokeh-float{
+  0%{transform:translate3d(0, 20px, 0) scale(0.8);opacity:0}
+  20%{opacity:var(--op,0.35)}
+  80%{opacity:var(--op,0.35)}
+  100%{transform:translate3d(40px, -60px, 0) scale(1.15);opacity:0}
+}
+
+/* เลเยอร์ข้อความให้กำลังใจแบบ Live Stream (ลอยจากซ้ายไปขวา) */
+.stream-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:3;
+}
+.msg{
+  position:absolute;
+  left:0;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:4px 8px;
+  font-family:"Mitr","IBM Plex Sans Thai",sans-serif;
+  font-weight:500;
+  letter-spacing:.015em;
+  color:#ffffff;
+  background:none;
+  border:none;
+  box-shadow:none;
+  text-shadow:0 3px 16px rgba(0,0,0,0.9), 0 1px 4px rgba(0,0,0,0.85), 0 0 28px rgba(0,0,0,0.6);
+  will-change:transform;
+  transform:translate3d(-110%, 0, 0);
+}
+.msg.tone-gold{color:#fff3cc}
+.msg.tone-sky{color:#e6f4ff}
+.msg.tone-rose{color:#ffe8f2}
+.msg.tone-plain{color:#ffffff}
+.msg .ico{
+  font-size:1.05em;
+  line-height:1;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .bg-layer{animation:none!important}
+  .bokeh{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-layer" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+</div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="bokeh-layer" id="bokeh" aria-hidden="true"></div>
+<div class="stream-layer" id="stream" aria-live="off"></div>
+
+<script>
+{
+  /* ---------- เชื่อมคีย์ลัดกับหน้าหลัก (index.html) ---------- */
+  const EMB = parent !== window;
+  let deckKeys = ['ArrowRight','PageDown','ArrowLeft','PageUp','Ctrl+KeyP','KeyF'];
+  if (EMB) {
+    window.addEventListener('message', e => {
+      if (e.source !== parent || !e.data) return;
+      if (Array.isArray(e.data.deckKeys)) deckKeys = e.data.deckKeys;
+    });
+    window.addEventListener('keydown', e => {
+      const k = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') +
+                (e.altKey ? 'Alt+' : '') +
+                (e.shiftKey ? 'Shift+' : '') +
+                (e.code || e.key);
+      if (k === 'Ctrl+KeyP' || deckKeys.includes(k)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        parent.postMessage({ deck: 'key', k, repeat: e.repeat }, '*');
+      }
+    }, true);
+  }
+
+  /* ---------- ซ่อนเมาส์อัตโนมัติ ---------- */
+  let idleT = null;
+  function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleT);
+    idleT = setTimeout(() => document.body.classList.add('idle'), 2500);
+  }
+  document.addEventListener('pointermove', wake);
+  wake();
+
+  /* ---------- สไลด์โชว์พื้นหลัง 10 รูปวนซ้ำ ---------- */
+  const PHOTOS = Array.from({ length: 10 }, (_, i) =>
+    `media/ending/photo-${String(i + 1).padStart(2, '0')}.jpg`
+  );
+  const KB_CLASSES = ['kb-a', 'kb-b', 'kb-c'];
+  const bgA = document.getElementById('bgA');
+  const bgB = document.getElementById('bgB');
+  let photoIdx = 0;
+  let activeLayer = 0;
+
+  function preload(src) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = img.onerror = () => res();
+      img.src = src;
+    });
+  }
+
+  async function showPhoto(idx) {
+    const src = PHOTOS[idx % PHOTOS.length];
+    await preload(src);
+    const nextEl = activeLayer === 0 ? bgA : bgB;
+    const prevEl = activeLayer === 0 ? bgB : bgA;
+    activeLayer = 1 - activeLayer;
+
+    nextEl.classList.remove('show', 'kb-a', 'kb-b', 'kb-c');
+    nextEl.style.backgroundImage = `url("${src}")`;
+    void nextEl.offsetWidth; // restart Ken Burns animation
+    nextEl.classList.add(KB_CLASSES[idx % KB_CLASSES.length], 'show');
+    prevEl.classList.remove('show');
+
+    // โหลดรูปล่วงหน้ารูปถัดไป
+    preload(PHOTOS[(idx + 1) % PHOTOS.length]);
+  }
+
+  showPhoto(0);
+  setInterval(() => {
+    photoIdx = (photoIdx + 1) % PHOTOS.length;
+    showPhoto(photoIdx);
+  }, 7500);
+
+  /* ---------- แสงโบเก้บรรยากาศอบอุ่น ---------- */
+  const bokehEl = document.getElementById('bokeh');
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('span');
+    b.className = 'bokeh';
+    const size = 40 + Math.random() * 110;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = (Math.random() * 100) + '%';
+    b.style.top = (Math.random() * 100) + '%';
+    b.style.setProperty('--dur', (14 + Math.random() * 14) + 's');
+    b.style.setProperty('--delay', (-Math.random() * 18) + 's');
+    b.style.setProperty('--op', (0.14 + Math.random() * 0.24).toFixed(2));
+    bokehEl.append(b);
+  }
+
+  /* ---------- ข้อความให้กำลังใจภาษาไทย (ลอยจากซ้ายไปขวาแบบ Live Stream) ---------- */
+  const MESSAGES = [
+    'ขอให้พี่ๆ ม.6 ทุกคนโชคดีในทุกเส้นทางที่เลือกนะ ✨',
+    'ก้าวต่อไปอย่างมั่นใจ พวกพี่เก่งมากและทำได้แน่นอน!',
+    'เหนื่อยก็พัก แต่อย่ายอมแพ้นะ เป็นกำลังใจให้เสมอ 💛',
+    'ขอให้ติดคณะที่หวัง มหาลัยที่ใช่ และได้ทำสิ่งที่รัก',
+    'ขอบคุณสำหรับความทรงจำดีๆ ตลอดหลายปีที่ผ่านมา 🤍',
+    'ยิ้มเยอะๆ นะพี่ โลกใบใหญ่ที่สวยงามกำลังรอพี่อยู่',
+    'ไม่ว่าจะเจอเรื่องอะไร ขอให้ผ่านไปได้อย่างงดงามเสมอ 🌸',
+    'ขอให้ได้เจอแต่คนใจดีและเรื่องราวดีๆ ในทุกๆ วัน',
+    'ทุกความพยายามของพี่ในวันนี้ จะพาไปสู่วันพรุ่งนี้ที่สดใส',
+    'เติบโตอย่างมีความสุข และอย่าลืมดูแลตัวเองด้วยนะ 🌿',
+    'พี่ๆ คือความภาคภูมิใจของโรงเรียนและน้องๆ ทุกคน',
+    'ขอให้ความฝันของทุกคนค่อยๆ เป็นจริงทีละก้าว ⭐',
+    'วันไหนที่ท้อ ขอให้นึกถึงรอยยิ้มและความสุขในวันนี้นะ',
+    'สู้ๆ นะพี่ อนาคตที่สดใสรออยู่ข้างหน้าแล้ว!',
+    'มิตรภาพที่นี่จะอยู่เป็นความทรงจำที่แสนอบอุ่นตลอดไป 💫',
+    'ขอให้ทุกก้าวเดินต่อจากนี้เต็มไปด้วยรอยยิ้มและเสียงหัวเราะ',
+    'อย่ากลัวการเริ่มต้นใหม่ เพราะทุกก้าวคือการเติบโต 🌱',
+    'เชื่อมั่นในตัวเองเข้าไว้นะ พี่มีคุณค่าในแบบของตัวเองเสมอ',
+    'ยินดีด้วยกับอีกหนึ่งก้าวสำคัญของชีวิตนะพี่ๆ ม.6 🎓',
+    'ขอให้ชีวิตบทใหม่ใจดีกับพี่ๆ ทุกคนมากๆ เลยนะ',
+    'พักผ่อนให้เพียงพอ กินของอร่อย และมีความสุขในทุกวัน ☀️',
+    'ถึงจะแยกย้ายกันไปเติบโต แต่ความทรงจำจะอยู่ด้วยกันเสมอ',
+    'เก่งมากเลยนะที่เดินทางมาจนถึงวันนี้ ภูมิใจในตัวเองเยอะๆ นะ 👏',
+    'ขอให้ท้องฟ้าของพี่สดใสในทุกๆ เช้า 🌤️',
+    'ไม่ว่าจะไปอยู่ที่ไหน ก็ขอให้มีแต่ความโชคดีโอบกอดไว้',
+    'ทุกบาดแผลและบทเรียนที่ผ่านมา จะทำให้พี่แข็งแกร่งขึ้น',
+    'ส่งกำลังใจก้อนใหญ่ๆ ให้พี่ๆ ม.6 ทุกคนเลยนะ 💌',
+    'ขอให้เจอเพื่อนใหม่ที่ดี สังคมที่ดี และวันที่อบอุ่นหัวใจ',
+    'ความสำเร็จอาจไม่ได้มาในวันเดียว แต่พี่กำลังเข้าใกล้มันทุกวัน ✨',
+    'รักและคิดถึงพี่ๆ ทุกคนเสมอ โชคดีนะค้าบ 🤍',
+    'ก้าวออกจากรั้วโรงเรียนด้วยรอยยิ้มและความมั่นใจนะ!',
+    'ขอให้ทุกความตั้งใจของพี่ส่งผลกลับมาอย่างงดงาม 🌻',
+    'อย่าลืมกลับมาเยี่ยมโรงเรียนและน้องๆ บ้างนะ',
+    'ท้องฟ้าหลังฝนสดใสเสมอ เป็นกำลังใจให้ในทุกวันของพี่ 🌈',
+    'ชีวิตมหาลัยและเส้นทางข้างหน้าขอให้สนุกและเต็มไปด้วยโอกาสดีๆ',
+    'ขอบคุณที่เป็นรุ่นพี่ที่น่ารักและสร้างเสียงหัวเราะให้พวกเราเสมอ'
+  ];
+
+  const TONES = ['', 'tone-gold', 'tone-sky', 'tone-rose', 'tone-plain'];
+  const streamEl = document.getElementById('stream');
+  const LANES = 11;
+  const laneReadyAt = new Array(LANES).fill(0);
+
+  let msgDeck = [];
+  function nextMessage() {
+    if (!msgDeck.length) {
+      msgDeck = MESSAGES.slice();
+      for (let i = msgDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [msgDeck[i], msgDeck[j]] = [msgDeck[j], msgDeck[i]];
+      }
+    }
+    return msgDeck.pop();
+  }
+
+  function pickLane(now) {
+    const free = [];
+    for (let i = 0; i < LANES; i++) {
+      if (now >= laneReadyAt[i]) free.push(i);
+    }
+    if (!free.length) return -1;
+    return free[Math.floor(Math.random() * free.length)];
+  }
+
+  function spawnMessage(initialProgress) {
+    const now = performance.now();
+    const lane = pickLane(now);
+    if (lane < 0) return;
+
+    const text = nextMessage();
+    const el = document.createElement('div');
+    const tone = TONES[Math.floor(Math.random() * TONES.length)];
+    el.className = 'msg' + (tone ? ' ' + tone : '');
+
+    // ขนาดตัวอักษรหลากหลายเล็กน้อยเพื่อให้ดูมีมิติแบบไลฟ์สตรีม
+    const sizeVw = 1.45 + Math.random() * 0.95; // ~20px–38px บนจอ Full HD
+    el.style.fontSize = `clamp(18px, ${sizeVw.toFixed(2)}vw, 38px)`;
+    el.style.opacity = (0.78 + Math.random() * 0.22).toFixed(2);
+    el.textContent = text;
+
+    // วางตำแหน่งแนวตั้งตามเลน (5% ถึง 89% ของจอ)
+    const laneStep = 84 / LANES;
+    const topPct = 5 + lane * laneStep + (Math.random() * laneStep * 0.35);
+    el.style.top = topPct.toFixed(2) + '%';
+
+    streamEl.append(el);
+    const width = el.offsetWidth || 420;
+    const vw = window.innerWidth || 1920;
+    const totalDist = vw + width + 140;
+
+    // ความเร็วลอยนุ่มๆ อ่านทัน (18–30 วินาทีข้ามทั้งจอ)
+    const duration = (18 + Math.random() * 12) * 1000;
+    const startX = -width - 60;
+    const endX = vw + 80;
+
+    // กันข้อความชนกันในเลนเดียวกัน: รอจนข้อความนี้พ้นขอบซ้ายไปพอสมควร
+    const clearanceMs = ((width + 180) / totalDist) * duration;
+    laneReadyAt[lane] = now + Math.max(clearanceMs, 2600);
+
+    const anim = el.animate(
+      [
+        { transform: `translate3d(${startX}px, 0, 0)` },
+        { transform: `translate3d(${endX}px, 0, 0)` }
+      ],
+      {
+        duration,
+        easing: 'linear',
+        fill: 'forwards'
+      }
+    );
+
+    if (initialProgress > 0 && initialProgress < 1) {
+      anim.currentTime = duration * initialProgress;
+      laneReadyAt[lane] = now + 900;
+    }
+
+    anim.onfinish = () => el.remove();
+  }
+
+  // เปิดฉากมาให้มีข้อความลอยอยู่บนจอทันทีแบบเป็นธรรมชาติ
+  for (let i = 0; i < 8; i++) {
+    spawnMessage(0.08 + Math.random() * 0.72);
+  }
+
+  // ปล่อยข้อความใหม่เรื่อยๆ ตลอดเวลา
+  setInterval(() => {
+    if (document.hidden) return;
+    spawnMessage(0);
+  }, 1150);
+}
+</script>
+</body>
+</html>

@@ -76,7 +76,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
   </style>
   <section class="view setup" id="hostSetup" hidden>
     <h2>ตั้งค่าห้อง</h2>
-    <p class="mute">แก้คำถามหรือรายชื่อได้ บรรทัดละหนึ่งรายการ รายชื่อเขียนแบบ ชื่อเล่น | ชื่อจริง</p>
+    <p class="mute">ข้อที่ 1 = รอบทดลอง (ไม่นับคัดออก) · ข้อ 2–7 = รอบจริง 6 รอบ (ทุก 2 รอบจริงจะไปหน้าบทลงโทษ) · รายชื่อเขียนแบบ ชื่อเล่น | ชื่อจริง</p>
     <div class="secrow" style="margin-top:20px"><label for="sec" style="margin:0">เวลาต่อข้อ</label><input id="sec" type="number" min="5" max="120" value="20"><span class="mute">วินาที เท่ากันทุกข้อ</span></div>
     <div class="grid2">
       <div><label for="qs">คำถาม</label><textarea id="qs"></textarea></div>
@@ -133,7 +133,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
   <section class="view how" id="hHow" hidden>
     <h2>วิธีเล่น</h2>
     <ol>
-      <li><b>อ่านคำถาม</b>คำถามขึ้นทั้งบนจอใหญ่และในมือถือ มีทั้งหมด <span id="howQ"></span> ข้อ</li>
+      <li><b>อ่านคำถาม</b>ข้อแรกเป็นรอบทดลอง จากนั้นเล่นจริง <span id="howQ"></span> รอบ (ทุก 2 รอบจริงมีบทลงโทษ)</li>
       <li><b>เลือกพี่ที่ใช่</b>เลื่อนหาหรือพิมพ์ชื่อเล่นพี่ในมือถือ แล้วแตะที่ชื่อ</li>
       <li><b>กดโหวตให้ทัน</b>มีเวลาข้อละ <span id="howS"></span> วินาที โหวตได้คนละ 1 ชื่อ ส่งแล้วแก้ไม่ได้</li>
       <li><b>ลุ้นผลบนจอ</b>พี่ที่ได้โหวตเยอะสุดคือ “ที่สุด” ของข้อนั้น</li>
@@ -205,7 +205,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
     <h2>สรุปผลโหวต</h2>
     <p class="champ" id="champ"></p>
     <table><thead><tr><th>ข้อ</th><th>คำถาม</th><th>ที่สุดคือ</th><th class="n">โหวต</th></tr></thead><tbody id="sumBody"></tbody></table>
-    <div class="acts" style="margin-top:28px"><button class="btn" id="copyBtn">คัดลอกผลทั้งหมด</button><button class="btn ghost" id="againBtn">กลับไปตั้งค่า</button></div>
+    <div class="acts" style="margin-top:28px"><button class="btn" id="toGame2Btn" hidden>ไปเกม 2 ต่อ →</button><button class="btn" id="copyBtn">คัดลอกผลทั้งหมด</button><button class="btn ghost" id="againBtn">กลับไปตั้งค่า</button></div>
     <p class="msg" aria-live="polite" id="copyMsg" style="color:var(--mute)"></p>
   </section>
 
@@ -335,20 +335,34 @@ label{display:block;font-weight:600;margin:0 0 6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-// อยู่ในสไลด์รวม: ส่งปุ่มลูกศรให้หน้าหลักเลื่อนสไลด์ (ยกเว้นตอนพิมพ์)
+// อยู่ในสไลด์รวม: ส่งปุ่มลูกศรและคีย์ลัดให้หน้าหลัก (ยกเว้นตอนพิมพ์)
 if(parent!==window){
-  let deckKeys=['ArrowRight','PageDown','ArrowLeft','PageUp']; // หน้าหลักส่งรายการคีย์ลัดมาให้
-  window.addEventListener('message',e=>{if(e.source===parent&&e.data&&Array.isArray(e.data.deckKeys))deckKeys=e.data.deckKeys});
+  let deckKeys=['ArrowRight','PageDown','ArrowLeft','PageUp','Ctrl+KeyP']; // หน้าหลักส่งรายการคีย์ลัดมาให้
+  window.addEventListener('message',e=>{
+    if(e.source!==parent||!e.data)return;
+    if(Array.isArray(e.data.deckKeys))deckKeys=e.data.deckKeys;
+    if(e.data.deckPunishDone){
+      if(H.phase==='punish'){
+        if(e.data.advance){
+          if(H.qi+1<H.Q.length)startQ(H.qi+1);
+          else endGame();
+        }else{
+          H.phase='reveal';broadcast();renderHost();
+        }
+      }
+    }
+  });
   window.addEventListener('keydown',e=>{
-    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     const k=(e.ctrlKey||e.metaKey?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+(e.code||e.key);
+    if(k==='Ctrl+KeyP'){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deck:'key',k,repeat:e.repeat},'*');return}
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     if(deckKeys.includes(k)){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deck:'key',k,repeat:e.repeat},'*')}
   },true);
 }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PREFIX='gi-whois-most-';
-const DEF_Q=['ใครแกล้งเพื่อนบ่อยสุด','ใครเป็นตัวโดน','ใครฮอตสุด','ใครรู้จักคนมากสุด','ใครซุ่มซ่ามสุด','ใครตลกที่สุด','ถ้าซอมบี้บุกโลก ใครตายคนแรก','ใครอ้วนที่สุด','ใครผอมที่สุด','ใครดื้อที่สุด','ใคร red flag ที่สุด','ใครเสียงดังสุด','ใครเหมือนหมูที่สุด'].join('\n');
+const DEF_Q=['ใครตลกที่สุด (รอบทดลอง)','ใครแกล้งเพื่อนบ่อยสุด','ใครเป็นตัวโดน','ใครฮอตสุด','ใครซุ่มซ่ามสุด','ถ้าซอมบี้บุกโลก ใครตายคนแรก','ใครเสียงดังสุด'].join('\n');
 const DEF_N=`ฟู | ธนกฤต สิรุตมานนท์
 แมทธิว | ณัฐพงศ์ธัญธร ตรีวัฒนา
 แพรว | พัฒน์นรี กิไพโรจน์
@@ -419,8 +433,14 @@ function winHTML(r,N){
   return '<div class="wins"><svg class="seal" aria-hidden="true"><use href="#seal"/></svg>'+r.w.map(i=>{const x=N[i]||{n:'?',f:''};return `<div class="win"><b>${esc(x.n)}</b><span>${esc(x.f)}</span></div>`}).join('')+'</div>'+
     `<p class="mute">${+r.max} จาก ${+r.total} โหวต${r.w.length>1?' เสมอกัน':''}</p>`}
 function barsHTML(r,N){if(!r||!r.top)return '';return r.top.map((x,k)=>`<div class="row"><span class="rk">${k+1}</span><span class="nm">${esc((N[x.i]||{n:'?'}).n)}</span><span class="track"><i style="width:${(+x.c/+r.max*100||0).toFixed(1)}%"></i></span><span class="ct">${+x.c}</span></div>`).join('')}
-function sumRows(sum,N){return sum.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.q)}</td><td class="w">${s.w.length?esc(s.w.map(j=>(N[j]||{n:'?'}).n).join(', ')):'<span class="mute">-</span>'}</td><td class="n">${+s.c||0}</td></tr>`).join('')}
-function champText(sum,N){const t={};sum.forEach(s=>s.w.forEach(j=>{t[j]=(t[j]||0)+1}));const a=Object.entries(t).sort((x,y)=>y[1]-x[1]);if(!a.length)return '';const top=a[0][1];const ws=a.filter(x=>x[1]===top).map(x=>(N[x[0]]||{n:'?'}).n);return `ได้ตำแหน่งมากที่สุด <b>${esc(ws.join(', '))}</b> ${top} ตำแหน่ง`}
+function roundLabel(qi,total){
+  if(qi===0)return 'รอบทดลอง (Demo · ไม่นับคัดออก)';
+  const realTotal=Math.max(1,total-1);
+  return `รอบจริงที่ ${qi} จาก ${realTotal}`;
+}
+function needsPunish(qi){return qi>=2&&qi%2===0}
+function sumRows(sum,N){return sum.map(s=>`<tr><td>${s.demo?'ทดลอง':s.realNum}</td><td>${esc(s.q)}</td><td class="w">${s.w.length?esc(s.w.map(j=>(N[j]||{n:'?'}).n).join(', ')):'<span class="mute">-</span>'}</td><td class="n">${+s.c||0}</td></tr>`).join('')}
+function champText(sum,N){const t={};sum.filter(s=>!s.demo).forEach(s=>s.w.forEach(j=>{t[j]=(t[j]||0)+1}));const a=Object.entries(t).sort((x,y)=>y[1]-x[1]);if(!a.length)return '';const top=a[0][1];const ws=a.filter(x=>x[1]===top).map(x=>(N[x[0]]||{n:'?'}).n);return `ได้ตำแหน่งมากที่สุด <b>${esc(ws.join(', '))}</b> ${top} ตำแหน่ง`}
 
 /* ---------- HOME ---------- */
 const hp=(location.hash.match(/\d{6}/)||[])[0];if(hp){$('#pin').value=hp;setTimeout(()=>$('#nick').focus(),0)}
@@ -513,7 +533,7 @@ function baseState(){
   return s}
 function stateFor(p){const s=baseState();if(H.phase==='question'||H.phase==='reveal'){const v=H.votes[H.qi].get(p.name);s.my=v==null?-1:v}return s}
 function broadcast(){if(H.demo)return;for(const p of H.players.values())if(p.online&&p.conn)send(p.conn,stateFor(p))}
-function summary(){return H.Q.map((q,i)=>{const r=H.res[i];return{q,w:r?r.w:[],c:r?r.max:0}}).filter((x,i)=>H.res[i])}
+function summary(){return H.Q.map((q,i)=>{const r=H.res[i];return{q,demo:i===0,realNum:i,w:r?r.w:[],c:r?r.max:0}}).filter((x,i)=>H.res[i])}
 function startQ(i){
   wake();H.lastS=0;
   H.qi=i;H.phase='question';H.endAt=Date.now()+H.sec*1000;H.lastB=Date.now();
@@ -542,7 +562,30 @@ function botsVote(){
 $('#startBtn').addEventListener('click',()=>{H.phase='how';broadcast();renderHost()});
 $('#goBtn').addEventListener('click',()=>startQ(0));
 $('#closeBtn').addEventListener('click',closeQ);
-$('#nextBtn').addEventListener('click',()=>{if(H.qi+1<H.Q.length)startQ(H.qi+1);else endGame()});
+$('#nextBtn').addEventListener('click',()=>{
+  if(needsPunish(H.qi)&&parent!==window){
+    H.phase='punish';broadcast();
+    const recent=[];
+    for(const idx of [H.qi-1,H.qi]){
+      const r=H.res[idx];
+      if(r&&r.w&&r.w.length){
+        recent.push({q:H.Q[idx],names:r.w.map(j=>(H.N[j]||{n:'?'}).n)});
+      }
+    }
+    parent.postMessage({
+      deck:'punish',
+      info:{
+        cycle:Math.floor(H.qi/2),
+        totalCycles:Math.max(1,Math.floor((H.Q.length-1)/2)),
+        recent,
+        isLast:H.qi+1>=H.Q.length
+      }
+    },'*');
+    return;
+  }
+  if(H.qi+1<H.Q.length)startQ(H.qi+1);
+  else endGame();
+});
 function endGame(){
   if(H.phase==='end')return;
   if(H.phase==='question')closeQ(); // จบกลางข้อ: นับโหวตที่ส่งมาแล้วด้วย
@@ -557,6 +600,7 @@ $('#endBtn').addEventListener('click',()=>{
   $('#endBtn').textContent='กดอีกครั้งเพื่อจบ';$('#endBtn').classList.add('warn');endT=setTimeout(endReset,3000);
 });
 $('#againBtn').addEventListener('click',()=>{H.phase='lobby';H.qi=-1;H.setup=true;broadcast();fillSetup();show('hostSetup')});
+if(parent!==window){$('#toGame2Btn').hidden=false;$('#toGame2Btn').addEventListener('click',()=>parent.postMessage({deck:'next'},'*'))}
 $('#copyBtn').addEventListener('click',()=>{
   const t='ผลโหวตใครที่สุด\n'+summary().map((s,i)=>`${i+1}. ${s.q}: ${s.w.length?s.w.map(j=>H.N[j].n).join(', ')+' ('+s.c+' โหวต)':'ไม่มีโหวต'}`).join('\n');
   try{navigator.clipboard.writeText(t).then(()=>msg('#copyMsg','คัดลอกแล้ว'),()=>msg('#copyMsg','คัดลอกไม่ได้ในหน้านี้'))}catch(e){msg('#copyMsg','คัดลอกไม่ได้ในหน้านี้')}
@@ -582,18 +626,18 @@ function renderHost(){
     $('#chips').innerHTML=ps.map(p=>`<span class="chip${p.online?'':' off'}">${esc(p.name)}<button data-n="${esc(p.name)}" aria-label="นำ ${esc(p.name)} ออก">×</button></span>`).join('');
     $('#startBtn').disabled=!on;
   }else if(H.phase==='how'){
-    show('hHow');$('#howQ').textContent=H.Q.length;$('#howS').textContent=H.sec;
+    show('hHow');$('#howQ').textContent=Math.max(1,H.Q.length-1);$('#howS').textContent=H.sec;
   }else if(H.phase==='question'){
-    show('hQ');$('#hProg').textContent=`ข้อ ${H.qi+1} จาก ${H.Q.length}`;$('#hQt').textContent=H.Q[H.qi];
+    show('hQ');$('#hProg').textContent=roundLabel(H.qi,H.Q.length);$('#hQt').textContent=H.Q[H.qi];
     $('#hAns').textContent=H.votes[H.qi].size;$('#hOf').textContent='จาก '+on+' คน';
     setTimer($('#hT'),$('#hBar'),$('#hBarW'),H.endAt-Date.now(),H.sec);
   }else if(H.phase==='reveal'){
     show('hR');if(H.drawn==='r'+H.qi)return;H.drawn='r'+H.qi; // กันอนิเมชันเฉลยเล่นซ้ำตอนมีคนเข้าออก
     const r=H.res[H.qi],at=H.qi;
     if(r.total)setTimeout(()=>{if(H.phase==='reveal'&&H.qi===at)celebrate()},calm()?0:2000);
-    $('#hRProg').textContent=`ข้อ ${H.qi+1} จาก ${H.Q.length}`;$('#hRq').textContent=H.Q[H.qi];
+    $('#hRProg').textContent=roundLabel(H.qi,H.Q.length);$('#hRq').textContent=H.Q[H.qi];
     $('#hWin').innerHTML=winHTML(r,H.N);$('#hBars').innerHTML=barsHTML(r,H.N);
-    $('#nextBtn').textContent=H.qi+1<H.Q.length?'ข้อต่อไป':'ดูสรุปผล';
+    $('#nextBtn').textContent=needsPunish(H.qi)&&parent!==window?'ไปบทลงโทษ':(H.qi+1<H.Q.length?(H.qi===0?'เริ่มรอบจริงข้อที่ 1':'ข้อต่อไป'):'ดูสรุปผล');
   }else{
     show('hEnd');const s=summary();$('#sumBody').innerHTML=sumRows(s,H.N);$('#champ').innerHTML=champText(s,H.N)||'ยังไม่มีผลโหวต';
   }
@@ -663,8 +707,13 @@ $('#voteBtn').addEventListener('click',()=>{
 });
 function renderPlayer(){
   const s=P.st;if(!s)return;clearInterval(P.timer);
-  const prog=`ข้อ ${s.qi+1} จาก ${s.total}`;
-  if(s.phase==='lobby'||s.phase==='how'){show('pWait');$('#pName').textContent=P.name;P.shownQ=-1}
+  const prog=roundLabel(s.qi,s.total);
+  if(s.phase==='lobby'||s.phase==='how'||s.phase==='punish'){
+    show('pWait');$('#pName').textContent=P.name;
+    $('#pWait h2').textContent=s.phase==='punish'?'ช่วงบทลงโทษ!':'เข้าห้องแล้ว';
+    $('#pWait .mute').textContent=s.phase==='punish'?'ดูเพื่อนทำท่าบนจอหน้าห้องได้เลย เดี๋ยวเล่นรอบต่อไป':'รอโฮสต์เริ่มเกม ดูจอหน้าห้องได้เลย';
+    P.shownQ=-1;
+  }
   else if(s.phase==='question'){
     if(s.my>=0){show('pSent');$('#pSProg').textContent=prog;$('#pPick').textContent=(P.names[s.my]||{n:''}).n;return}
     if($('#pQ').hidden||P.shownQ!==s.qi){show('pQ');if(P.shownQ!==s.qi){P.shownQ=s.qi;$('#srch').value='';filterGrid();pick(-1)}}
@@ -675,7 +724,7 @@ function renderPlayer(){
     show('pR');$('#pRq').textContent=s.q;$('#pWin').innerHTML=winHTML(s.r,P.names);$('#pBars').innerHTML=barsHTML(s.r,P.names);
     $('#pMine').textContent=s.my>=0?'เราโหวต '+(P.names[s.my]||{n:''}).n:'ข้อนี้เราไม่ได้โหวต';
   }else if(s.phase==='end'){
-    show('pEnd');const sum=Array.isArray(s.sum)?s.sum.map(x=>({q:String(x.q||''),w:Array.isArray(x.w)?x.w.map(Number):[],c:+x.c||0})):[];
+    show('pEnd');const sum=Array.isArray(s.sum)?s.sum.map((x,idx)=>({q:String(x.q||''),demo:!!x.demo,realNum:x.realNum!=null?+x.realNum:idx,w:Array.isArray(x.w)?x.w.map(Number):[],c:+x.c||0})):[];
     $('#pSum').innerHTML=sumRows(sum,P.names);$('#pChamp').innerHTML=champText(sum,P.names);
   }
 }
